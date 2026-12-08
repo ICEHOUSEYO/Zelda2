@@ -29,11 +29,7 @@ NpcSpawnRoom:
 :   sta ObjActive,x
     dex
     bpl :-
-    lda RegionIndex
-    cmp #1                  ; towns only for now; enemies come in a later stage
-    beq :+
-    rts
-:   ; forget which list entries were spawned, so a room repopulates when re-entered
+    ; forget which list entries were spawned, so a room repopulates when re-entered
     ldy #0
     lda ($D6),y
     sta tmp4
@@ -78,7 +74,11 @@ NpcSpawnRoom:
     cmp #16
     bne @col
 @place:
-    ldx #5
+    lda RegionIndex
+    cmp #1
+    beq :+
+    jmp EnemyPlace          ; anywhere but towns: enemies
+:   ldx #5
 @pl:
     lda ObjActive,x
     beq @next
@@ -111,7 +111,11 @@ NpcSpawnRoom:
 
 ; ---------------------------------------------------------------- wandering
 NpcUpdate:
-    ldx #5
+    lda RegionIndex
+    cmp #1
+    beq :+
+    jmp EnemyUpdate
+:   ldx #5
 @l:
     stx td_npc_i
     lda ObjActive,x
@@ -254,7 +258,11 @@ NpcBlocked:
 
 ; ---------------------------------------------------------------- drawing
 NpcDraw:
-    ldx #5
+    lda RegionIndex
+    cmp #1
+    beq :+
+    jmp EnemyDraw
+:   ldx #5
 @l:
     stx td_npc_i
     lda ObjActive,x
@@ -336,7 +344,12 @@ NpcDraw:
 ; B pressed: talk to a townsperson next to Link, the way the side-view NPC code does it.
 ; C=1 if a conversation started.
 NpcTryTalk:
-    ldx #5
+    lda RegionIndex
+    cmp #1
+    beq :+
+    clc
+    rts
+:   ldx #5
 @l:
     lda ObjActive,x
     beq @next

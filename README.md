@@ -60,7 +60,7 @@ screenshots to `build/test/`.
 - Up into a doorway: enter the house (walk out through the bottom to leave)
 - Select: cast the selected spell. Start: spell menu (both are the original game's)
 - A: hop (the reworked jump). A short committed leap in the facing direction that clears water.
-  If there's no dry landing, Link returns to where he took off.
+  If there's no dry landing, Link returns to where he took off. Enemies can't touch Link mid-hop.
 
 ## Roadmap
 
@@ -69,6 +69,10 @@ screenshots to `build/test/`.
 3. Towns (in progress): ~~NPCs and dialogue (reusing the game's text)~~, ~~house doors and
    interiors~~, ~~smooth scrolling between rooms~~, ~~spells from the wise men~~, ~~HUD updates~~
    (left for later: the other towns' own room designs, healing-lady houses tested end to end)
-4. Enemies and battles: top-down AI for each enemy type, damage, XP, encounter arenas
+4. Enemies and battles (in progress): ~~encounter arenas spawn their enemies~~, ~~sword damage,
+   contact damage and XP with the original numbers~~, ~~knockback and invincibility~~,
+   ~~game over~~; two generic behaviours so far (a hopping slime, a walking brute, picked by
+   hit points). Still to do: AI and art for each enemy type, projectiles, item drops (every
+   6th kill), enemies in palaces
 5. Palaces: top-down dungeon maps with locked doors, keys, items and bosses. Elevators become stairs, and Downthrust breaks floor blocks.
 6. Graphics and polish: top-down sprites for every character, tilesets per region, balance

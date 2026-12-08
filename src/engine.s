@@ -183,7 +183,13 @@ TD_Frame:
     sta $2001
     jsr DrawRoom
 :   jsr NpcUpdate
-    lda td_hop
+    jsr LinkHurtStep        ; knockback, invincibility, game over
+    bcc :+
+    rts
+:   lda td_kb
+    beq :+
+    jmp DrawAll
+:   lda td_hop
     beq @nohop
     jmp HopStep
 @nohop:
@@ -247,6 +253,29 @@ ReadDir:
     sec
     rts
 
+KbMove:                     ; one step of knockback: no doors, never off the room
+    ldx td_dir
+    lda td_px
+    cpx #2
+    bne :+
+    cmp #4
+    bcc @r
+:   cpx #3
+    bne :+
+    cmp #ROOM_W_PX - 4
+    bcs @r
+:   lda td_py
+    cpx #1
+    bne :+
+    cmp #4
+    bcc @r
+    jmp MoveUpPlain
+:   cpx #0
+    bne MoveDir
+    cmp #ROOM_H_PX - 4
+    bcs @r
+    jmp MoveDown
+@r: rts
 MoveDir:
     lda td_dir
     beq @d
@@ -355,9 +384,10 @@ MoveRight:
 
 MoveUp:
     jsr CheckDoor
-    bcc :+
+    bcc MoveUpPlain
     rts
-:   jsr AlignX
+MoveUpPlain:
+    jsr AlignX
     ldy td_py
     beq :+
     dey
@@ -1026,7 +1056,13 @@ DrawAll:
 :   rts
 
 DrawLink:
-    lda td_py
+    lda Invincible          ; blink while invincible after a hit
+    beq :+
+    lda FrameCount
+    and #2
+    beq :+
+    rts
+:   lda td_py
     clc
     adc #PF_Y - 1
     ldx td_hop

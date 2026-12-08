@@ -5,6 +5,7 @@ PF_ROWS     = 12
 ROOM_W_PX   = 240       ; max Link x inside a room
 ROOM_H_PX   = 176       ; max Link y
 ATK_TIME    = 14
+Invincible  = $050C     ; Link's invincibility frames (set by $E2EF, counted down by the NMI)
 
 ; ---- variables (work RAM never written by the original game in testing)
 td_px       = $7A00
@@ -49,7 +50,11 @@ td_sx       = $7A3D     ; playfield scroll x
 td_nt       = $7A3E     ; nametable the playfield shows (0/1)
 td_bufn     = $7A3F     ; bytes queued in td_buf
 td_attr     = $7A40     ; 64-byte attribute buffer
-td_buf      = $7A80     ; 112 bytes: PPU writes for the next NMI
+td_buf      = $7A80     ; 96 bytes: PPU writes for the next NMI
+td_en_hit   = $7AE0     ; 6: frames an enemy flashes after a sword hit
+td_en_dead  = $7AE6     ; 6: frames of an enemy's defeat puff
+td_kb       = $7AEC     ; frames Link is still being knocked back
+td_kbdir    = $7AED     ; direction of the knockback
 td_locked   = $7AF0     ; 1: this room's door leads somewhere but is shut in the original
 td_dooropen = $7AF1     ; frames a shut door stays open (a townsperson just went in)
 td_house    = $7AF2     ; 1 in a one-room house (areas $1C-$23): every edge leads out
@@ -86,3 +91,4 @@ ORIG_SPAWN  = $D62F     ; spawn object for page $00, column $01 into slot $10 (n
 .global HudFrame, FarCall0
 .global Split, StartScroll, ScrollStep, SyncStep, FlushQueue
 .global NpcSpawnRoom, NpcUpdate, NpcDraw, NpcTryTalk
+.global EnemyPlace, EnemyUpdate, EnemyDraw, HitboxAt, LinkHurtStep, KbMove

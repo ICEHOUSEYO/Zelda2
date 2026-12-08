@@ -1,0 +1,78 @@
+240
+60 START
+30
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+30
+8 A
+8
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+40
+8 START
+until 736 b
+until 736 b
+200 RIGHT
+200 RIGHT
+until 736 6 3000 RIGHT
+until 736 b 600
+4
+save arena
+shot arena
+2 LEFT
+poke 4e cc
+poke 7a20 58
+poke 7a2c 60
+poke 7a26 ff
+3 B
+14
+peek c2 7ae0 b6 4e
+16
+poke 4e cc
+poke 7a20 58
+poke 7a2c 60
+poke 7a26 ff
+3 B
+4
+shot kill
+peek c2 7ae6 b6 756
+30
+peek b6 775 776 756
+shot after
+load arena
+2
+poke 7a00 80
+poke 4e 7c
+poke 7a20 58
+poke 7a2c 60
+poke 7a26 ff
+1
+peek 774 50c 7aec 7a00 7a38
+6
+shot hurt
+peek 774 50c 7aec 7a00 7a38
+40
+peek 774 50c 7aec 7a00
+poke 774 08
+poke 4e 7c
+poke 7a00 80
+poke 7a2c 60
+poke 7a26 ff
+1
+peek 774 494 50c
+until 736 b 10
+60
+peek 736 494 76c 2001
+shot over
+120
+shot over2

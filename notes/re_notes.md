@@ -96,3 +96,23 @@ Font in BG tiles `$D0-$FF`: digits `$D0`, letters `A=$DA`, blank `$F4`. The town
 - NMI `$C1CD` (runs while `$0729` is set) handles the Start spell menu (`$0524`, bank 0 `$9D91`), the
   level-up menu and the dialogue box.
 - Object update routines: table at WRAM `$6D8D` (init `$6D45`), indexed by type.
+
+## Enemies and combat (stage 4)
+
+- Object slots 0-5: active `$B6,x`, type `$A1,x`, x `$4E,x`, HP `$C2,x` (from the region's WRAM
+  table `$6D21[type]` at spawn). Other per-type WRAM tables: `$6DD5` (low nibble = XP class,
+  bit `$10` = drains XP), `$6DF9` (low nibble = contact damage class, bits 6-7 = drop group).
+- Sword hit `$E723`: plays `$ED=$10`, `$C2,x -= $E66C[$0777]` (attack level). At 0 it jumps to
+  the kill routine `$E880`: XP class -> `$0414,x`, every 6th kill in a drop group sets an item
+  drop (`$05DE` counters, `$E870`), `$0504,x=$25` (puff timer), `$B6,x=2`, sound `$EF=4`.
+- XP award `$DDEC`: `$0756 += $DDC0[class]`, `$0755 += $DDDC[class]` (carry); the HUD counts
+  it into `$0775/$0776`.
+- Link hurt `$E2EF` (X = enemy slot): skipped while `$0518` is set; damage
+  `$E2AE[class*8 + $0779]`, halved by SHIELD (`$070F`), `inc $0494` at 0 life,
+  `$050C=$20` invincibility, `$0518=4` knockback. C=1 if Link was hurt.
+- The NMI decrements every nonzero byte of `$0501-$0519` each frame (`$C175`), which covers
+  `$050C` and `$0518`.
+- Game over (`$D3CC`): when `$0494` is set and `$050C` is 0: `$0494=0`, `$EC=1`, `$076C=2`,
+  `$2001=0`, `jmp $E18A` (needs the region bank; goes to the lives screen).
+- Top-down (src/enemy.s): the original spawner still fills the slots; objects with 0 HP are
+  dropped for now. The test arena is region 0 area `$22` (three type-5 slimes, HP 3, 2 XP).
