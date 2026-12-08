@@ -116,3 +116,18 @@ Font in BG tiles `$D0-$FF`: digits `$D0`, letters `A=$DA`, blank `$F4`. The town
   `$2001=0`, `jmp $E18A` (needs the region bank; goes to the lives screen).
 - Top-down (src/enemy.s): the original spawner still fills the slots; objects with 0 HP are
   dropped for now. The test arena is region 0 area `$22` (three type-5 slimes, HP 3, 2 XP).
+
+## Graphics sources (backgrounds and townspeople)
+
+- Overworld terrain metatiles: bank 0 `$87A3`, 16 entries of 4 tile numbers (TL, BL, TR, BR),
+  palette per metatile at `$87E3`. Tiles are in CHR bank 17.
+- Terrain under Link when an encounter starts: `$0563` (4 desert, 5 grass, 6 forest, 7 swamp,
+  8 graveyard, 9 road, 10 lava, 11 mountain, 12 water). The encounter area is
+  `$8409[(terrain-4)*2 + side]` (code at `$CC0F`). Field arenas pick their style from it.
+- Overworld Link (bank 17): `$74`/`$76` side (unflipped faces left), `$78` back, `$7A` front.
+- Town BG tiles (CHR bank 7): `$3C-$3F` window, `$40/$41` door planks, `$42` wall, `$43` brick,
+  `$45` roof, `$47-$4A` door frame, `$54` white brick, `$5A` stone. `$00-$36` are side-view
+  only and free in the top-down bank.
+- Townspeople: in towns `$6DD5[type]` is the figure's frame offset into bank 3 `$95D4`
+  (figure = value/4): 0-1 woman, 2-3 woman (alt), 4-5 stout man, 6-7 old woman, 8-9 wise man,
+  10 stout man, 11-12 young man, 13-14 child, 15-16 large woman, 17 soldier.

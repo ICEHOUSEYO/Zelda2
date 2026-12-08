@@ -48,6 +48,8 @@ screenshots to `build/test/`.
 | `src/z2.inc` | Addresses of original routines and RAM used by the engine |
 | `maps/*.txt` | Room designs as text (legend in the file), compiled by `tools/maps.py` |
 | `tools/gfx.py` | Original pixel art for top-down Link, sword and tiles, as text grids |
+| `tools/people.py` | Townspeople designs (and `preview` to render them next to Link) |
+| `tools/tilesets.py` | Tilesets: metatiles per region, CHR banks, palettes |
 | `tools/build.py` | Build: expand ROM, assemble, link, splice patches, write ROM and BPS |
 | `tools/run.mjs` | Headless test emulator: input scripts, screenshots, RAM watch, code/data log, traces |
 | `tools/disasm.py` | Disassembler for studying the original, guided by the code/data log |
@@ -56,8 +58,14 @@ screenshots to `build/test/`.
 ## Graphics
 
 Link is the overworld Link: his four overworld frames are copied at build time from your own
-ROM (so the patch only points at them), with new sword poses drawn to match. All other new
-art is original.
+ROM (so the patch only points at them), with new sword poses drawn to match. Town backgrounds
+(house fronts, walls, roofs, stone) and field arenas (trees, rocks, sand, swamp...) are built
+the same way, from the original town and overworld tiles in your ROM.
+
+Townspeople are new 8x16 sprites at the overworld Link's scale (`tools/people.py`): nine
+designs with side, back and front frames. Each townsperson type keeps the look it has in the
+original (the game's figure table at $6DD5 picks the design), so the lady in red, the old
+woman, the wise man and the soldier are still recognisable. Other new art is original.
 
 ## Controls (top-down)
 

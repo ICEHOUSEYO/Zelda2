@@ -15,9 +15,8 @@ TalkSlot    = $048B
 
 DialogFlag  = $DE
 
-NPC_PAL     = 2
-MS_VDOWN    = 11
-MS_VSIDE    = 13
+TypeFigure  = $6DD5     ; towns: original figure (frame offset into bank 3 $95D4) per type
+FACE_BACK   = $80       ; td_npc_face: walking away (into a doorway)
 
 .segment "BANK8"
 
@@ -97,6 +96,16 @@ NpcSpawnRoom:
     lda #0
     sta td_npc_dir,x
     sta td_npc_face,x
+    ldy ObjType,x           ; look like the original's figure for this type
+    lda TypeFigure,y
+    lsr a
+    lsr a
+    cmp #<FIGURES
+    bcc :+
+    lda #0
+:   tay
+    lda FigureDesign,y
+    sta td_npc_look,x
     txa
     asl a
     asl a
@@ -229,6 +238,8 @@ NpcLead:
 @atx:
     lda #0
     sta td_npc_dir,x
+    lda #FACE_BACK
+    sta td_npc_face,x
     lda td_npc_y,x
     cmp tmp1
     beq @gone
@@ -257,6 +268,8 @@ NpcBlocked:
     rts
 
 ; ---------------------------------------------------------------- drawing
+; One 8x16 sprite per townsperson, at Link's scale: side frames while walking (drawn facing
+; left, flipped for right), front when standing, back (flip toggling) when walking away.
 NpcDraw:
     lda RegionIndex
     cmp #1
@@ -271,67 +284,47 @@ NpcDraw:
     clc
     adc #PF_Y - 1
     sta tmp0
+    ldy td_npc_look,x
+    lda DesignPal,y
+    sta tmp2                ; attributes
+    lda DesignTile,y
+    sta tmp1                ; first tile of the design
+    lda td_npc_face,x
+    cmp #FACE_BACK
+    beq @back
     lda td_npc_dir,x
     beq @front
+    bmi :+
+    lda tmp2
+    ora #$40
+    sta tmp2
+:   lda FrameCount
+    lsr a
+    lsr a
+    and #2                  ; side frame 0 / 1 every 8 frames
+    bpl @put
+@back:
     lda FrameCount
-    lsr a
-    lsr a
-    lsr a
-    lsr a
-    and #1
-    clc
-    adc #MS_VSIDE
     asl a
     asl a
-    sta tmp1
-    lda td_npc_face,x
-    bmi @flip
-    lda tmp1
-    ldy ObjX,x
-    ldx #NPC_PAL
-    jsr PutSprite
-    ldx td_npc_i
-    lda ObjX,x
-    clc
-    adc #8
-    tay
-    lda tmp1
-    clc
-    adc #2
-    ldx #NPC_PAL
-    jsr PutSprite
-    jmp @next
-@flip:
-    lda tmp1
-    clc
-    adc #2
-    ldy ObjX,x
-    ldx #NPC_PAL | $40
-    jsr PutSprite
-    ldx td_npc_i
-    lda ObjX,x
-    clc
-    adc #8
-    tay
-    lda tmp1
-    ldx #NPC_PAL | $40
-    jsr PutSprite
-    jmp @next
+    asl a
+    and #$40
+    ora tmp2
+    sta tmp2
+    lda #4
+    bne @put
 @front:
-    lda #MS_VDOWN * 4
-    sta tmp1
-    ldy ObjX,x
-    ldx #NPC_PAL
-    jsr PutSprite
-    ldx td_npc_i
+    lda #6
+@put:
+    clc
+    adc tmp1
+    pha
     lda ObjX,x
     clc
-    adc #8
+    adc #4
     tay
-    lda tmp1
-    clc
-    adc #2
-    ldx #NPC_PAL
+    ldx tmp2
+    pla
     jsr PutSprite
 @next:
     ldx td_npc_i

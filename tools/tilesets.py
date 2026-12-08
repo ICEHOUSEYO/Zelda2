@@ -462,6 +462,12 @@ def write_inc(rom_path, path):
         lines.append('  .byte ' + ','.join('$%02X' % x for x in PALSETS[p]))
     lines.append('PalChr:')
     lines.append('  .byte ' + ','.join('%d' % CHR_PAIR[PALSET_TILESET[p]] for p in PALSET_ORDER))
+    import people
+    lines.append('; townspeople (tools/people.py): original figure -> design; design -> tile, palette')
+    lines.append('FigureDesign: .byte ' + ','.join('%d' % d for d in people.FIGURE_DESIGN))
+    lines.append('FIGURES = %d' % len(people.FIGURE_DESIGN))
+    lines.append('DesignTile: .byte ' + ','.join('%d' % (gfx.PEOPLE_TILE + 8 * d) for d in range(len(people.DESIGNS))))
+    lines.append('DesignPal: .byte ' + ','.join('%d' % people.PAL[p] for _, p, _ in people.DESIGNS))
     open(path, 'w').write('\n'.join(lines) + '\n')
 
 
