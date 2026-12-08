@@ -5,3 +5,4 @@ build/
 # test emulator dependencies
 tools/node_modules/
 src/gen_maps.inc
+__pycache__/
