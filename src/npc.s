@@ -82,7 +82,12 @@ NpcSpawnRoom:
 @pl:
     lda ObjActive,x
     beq @next
-    txa                     ; alternate the two lanes beside the road
+    lda ObjBusy,x           ; $80: waiting behind her door until Link comes near (types
+    cmp #$80                ; $13-$18). Top-down shows her outside from the start.
+    bne :+
+    lda #0
+    sta ObjBusy,x
+:   txa                     ; alternate the two lanes beside the road
     and #1
     beq :+
     lda #96
@@ -111,7 +116,12 @@ NpcUpdate:
     stx td_npc_i
     lda ObjActive,x
     beq @next
-    dec td_npc_t,x
+    lda ObjLeading,x
+    cmp #2
+    bne :+
+    jsr NpcLead
+    jmp @next
+:   dec td_npc_t,x
     bne @move
     ; pick idle / left / right
     lda FrameCount
@@ -170,7 +180,64 @@ NpcUpdate:
     ldx td_npc_i
     dex
     stx td_npc_i
-    bpl @l
+    bmi :+
+    jmp @l
+:   rts
+
+; A townsperson who said "come in" walks to the room's door and goes in, which opens it
+; for a while (the original opens the door's tile in the area buffer the same way).
+NpcLead:
+    ldy #PF_ROWS * 16 - 1
+@find:
+    lda td_map,y
+    cmp #META_DOOR
+    beq @found
+    dey
+    cpy #$FF
+    bne @find
+    beq @gone
+@found:
+    tya
+    and #$0F
+    asl a
+    asl a
+    asl a
+    asl a
+    sta tmp0                ; door x
+    tya
+    and #$F0
+    sta tmp1                ; door y
+    ldx td_npc_i
+    lda ObjX,x
+    cmp tmp0
+    beq @atx
+    bcc @right
+    dec ObjX,x
+    lda #$FF
+    bne @face
+@right:
+    inc ObjX,x
+    lda #1
+@face:
+    sta td_npc_dir,x
+    sta td_npc_face,x
+    rts
+@atx:
+    lda #0
+    sta td_npc_dir,x
+    lda td_npc_y,x
+    cmp tmp1
+    beq @gone
+    bcc @gone
+    dec td_npc_y,x
+    rts
+@gone:
+    ldx td_npc_i
+    lda #0
+    sta ObjActive,x
+    sta ObjLeading,x
+    lda #240
+    sta td_dooropen
     rts
 
 ; A = x to test, slot in td_npc_i. Checks the NPC's feet row. C=1 blocked. Returns X = slot.

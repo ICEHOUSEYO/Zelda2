@@ -35,16 +35,35 @@ TD_Init:
     sta td_cmask
     jsr SetSprite0
 
+    lda #0
+    sta td_house
+    sta td_dooropen
     lda DoorDepth
     beq :+
     lda #1
 :   sta td_interior
+    beq :+
+    lda AreaIndex           ; one-room houses
+    cmp #FIRST_CELLAR
+    bcs :+
+    lda #1
+    sta td_house
+:
     jsr SaveHud
     jsr FindArea
+    jsr SpellPalette
     lda AreaLastPage
     clc
     adc #1
     sta td_nrooms
+    lda td_interior         ; a wise man's house: front room, then the room whose east
+    beq :+                  ; side leads down to his cellar (page 1's exit)
+    lda AreaIndex
+    cmp #FIRST_HALL
+    bcc :+
+    lda #2
+    sta td_nrooms
+:
     ; start room = entry page chosen by the original mode $0A
     lda EntryPage
     cmp td_nrooms
@@ -64,7 +83,7 @@ TD_Init:
 
 ; Where Link appears when an area starts.
 PlaceLink:
-    lda td_interior
+    lda td_house
     beq @outside
     lda #112                ; in a house: at the doorway, facing in
     sta td_px
@@ -74,6 +93,8 @@ PlaceLink:
     sta td_dir
     rts
 @outside:
+    lda td_interior
+    bne @edge
     lda td_ret_ok           ; back out of a house: in front of its door
     beq @edge
     lda #0
@@ -133,14 +154,25 @@ TD_Frame:
     beq :+
     jmp ScrollStep
 :   jsr SyncStep
+    jsr HudFrame
+    lda td_dooropen
+    beq :+
+    dec td_dooropen
+:
     lda #0
     sta td_moving
-    ; an original dialogue box is open: the NMI runs it while $0729 is set
-    lda DialogState
+    ; The NMI runs the original dialogue box, level-up menu and Start's spell menu while
+    ; $0729 is set; side-view play sets it every frame.
+    inc NmiTick
+    lda MenuOpen            ; spell menu: play stops, sprites stay hidden
+    beq :+
+    lda #1
+    sta td_dialog
+    rts
+:   lda DialogState
     beq @nodlg
     lda #1
     sta td_dialog
-    inc NmiTick
     jmp DrawAll
 @nodlg:
     lda td_dialog
@@ -340,12 +372,15 @@ MoveDown:
     jsr AlignX
     ldy td_py
     cpy #ROOM_H_PX
-    bcc :+
+    bcc @step
     lda td_interior
     beq @r
+    lda td_house            ; a house's front door is on page 0 of multi-room ones
+    beq @out
     lda td_room
+@out:
     jmp ExitArea
-:
+@step:
     iny
     lda td_px
     jsr HitboxAt
@@ -462,7 +497,7 @@ GoWest:
     lda td_scroll           ; (second step of a frame that started a scroll)
     beq :+
     rts
-:   lda td_interior
+:   lda td_house
     bne @out
     lda td_room
     bne :+
@@ -477,7 +512,7 @@ GoEast:
     lda td_scroll
     beq :+
     rts
-:   lda td_interior
+:   lda td_house
     bne @out
     ldx td_room
     inx
@@ -543,6 +578,12 @@ CheckDoor:
     bne @no
     jsr DoorDest
     beq @no
+    lda td_locked
+    beq :+
+    lda td_dooropen
+    beq @no
+:   lda #0
+    sta td_dooropen
     lda td_room
     sta td_ret_room
     lda td_px
@@ -679,11 +720,27 @@ FindArea:
     lda AreaIndex
     cmp #FIRST_HOUSE
     bcc :+
+    ldx #0
+    cmp #FIRST_CELLAR
+    bcc @house
+    ldx #2
+    cmp #FIRST_HALL
+    bcc @house
+    ldx #4
+@house:
     lda #0
     sta td_pal
-    lda #<GenHouseList
-    ldx #>GenHouseList
-    bne @set
+    txa
+    lsr a
+    tay
+    lda GenHouseLens,y
+    sta td_listlen
+    lda GenHouseLists,x
+    pha
+    lda GenHouseLists+1,x
+    tax
+    pla
+    jmp @set
 :
     lda #0
     sta td_pal
@@ -703,6 +760,10 @@ FindArea:
 GenFieldList:   .word room_gen_field
 GenPalaceList:  .word room_gen_palace
 GenHouseList:   .word room_gen_house
+GenCellarList:  .word room_gen_cellar, room_gen_cellar_end
+GenHallList:    .word room_gen_hall
+GenHouseLists:  .word GenHouseList, GenCellarList, GenHallList
+GenHouseLens:   .byte 1, 2, 1
 
 ; copy room (td_room, clamped to the list length) into td_map
 LoadRoom:
@@ -730,10 +791,15 @@ LoadRoom:
     iny
     cpy #PF_ROWS * 16
     bne :-
+    lda #0
+    sta td_locked
+    sta td_dooropen
     jsr DoorDest
     beq :+
     jsr PageHasDoor
     bcs @spawn
+    inc td_locked           ; shut: opens when its owner goes in ahead of Link
+    bne @spawn
 :   ldx #PF_ROWS * 16 - 1
 @dead:
     lda td_map,x
@@ -769,6 +835,7 @@ SaveHud:
 
 ; ---------------------------------------------------------------- drawing (rendering must be off)
 DrawRoom:
+    jsr SaveHud             ; the HUD as the original last drew it
     lda #$30                ; +1 increment (side-view leaves +32 set), NMI still masked
     sta $2000
     lda $2002
@@ -1112,6 +1179,27 @@ PutSpriteAt16:
 MetaPal:   .byte 0, 1, 2, 1, 2, 2, 2, 2, 2, 3, 2, 1, 1, 3, 2
 ; bit0: blocks walking, bit1: blocks a hop (water only blocks walking)
 MetaSolid: .byte 3, 0, 0, 3, 3, 3, 3, 3, 0, 1, 3, 3, 0, 3, 0
+
+; The spell-cast flash (bank 0 $9235) ends by writing sprite palette 0 from the side-view
+; area's tables: the sky colour ($0751, which lands in the universal background) and Link's
+; colours. Point them at the top-down ones.
+SpellPalette:
+    lda #$0F
+    sta $0751
+    lda td_pal
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a
+    tax
+    lda Palettes+17,x
+    sta $69D2
+    lda Palettes+18,x
+    sta $69D8
+    lda Palettes+19,x
+    sta $69DE
+    rts
 
 Palettes:
     ; 0: town / field

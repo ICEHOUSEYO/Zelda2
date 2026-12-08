@@ -1,0 +1,16 @@
+loadfile ../build/states/before_rauru.json
+20 RIGHT
+until 736 b
+until 7a38 0 300
+30
+poke 77b 1
+poke 774 30
+watch 773 774 70c 70d 74f 76f
+shot h0
+8 SELECT
+60
+shot h1
+poke 70d 40
+200
+shot h2
+peek 773 774 76f

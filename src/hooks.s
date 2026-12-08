@@ -49,3 +49,14 @@ ReadRegion:
     jsr SwitchBank
     pla
     rts
+
+; Call bank 0 routine (td_far) from bank 8.
+.export FarCall0
+.segment "P15_D3A8_22"
+FarCall0:
+    jsr $FFC5               ; bank 0
+    jsr @ind
+    lda #TD_BANK
+    jmp SwitchBank
+@ind:
+    jmp (td_far)

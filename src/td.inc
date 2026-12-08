@@ -49,7 +49,10 @@ td_sx       = $7A3D     ; playfield scroll x
 td_nt       = $7A3E     ; nametable the playfield shows (0/1)
 td_bufn     = $7A3F     ; bytes queued in td_buf
 td_attr     = $7A40     ; 64-byte attribute buffer
-td_buf      = $7A80     ; 128 bytes: PPU writes for the next NMI
+td_buf      = $7A80     ; 112 bytes: PPU writes for the next NMI
+td_locked   = $7AF0     ; 1: this room's door leads somewhere but is shut in the original
+td_dooropen = $7AF1     ; frames a shut door stays open (a townsperson just went in)
+td_house    = $7AF2     ; 1 in a one-room house (areas $1C-$23): every edge leads out
 td_map      = $7B00     ; 192 bytes: current room metatiles
 td_hud      = $7BC0     ; 64 bytes: HUD rows 2-3 as the original drew them
 
@@ -68,13 +71,18 @@ DoorDepth   = $075B     ; houses entered (the original's counter)
 ReturnPage  = $075C     ; >= 4 when the area is being re-entered from a house
 DoorTable   = $8817     ; region bank: area*4 + page -> (dest area << 2) | dest page, 0 = none
 FIRST_HOUSE = $1C       ; town areas >= this are house interiors
+FIRST_CELLAR = $24      ; $24-$2F: wise men's rooms (reached through $30-$3A)
+FIRST_HALL  = $30       ; $30-$3A: wise men's houses (two rooms)
 META_DOOR   = 8
 META_WINDOW = 7
+ObjLeading  = $05B7     ; ,x  2: the townsperson is leading Link to her house (set by the
+                        ;     original dialogue script, $9A50)
 ORIG_SPAWN  = $D62F     ; spawn object for page $00, column $01 into slot $10 (needs region bank;
                         ; $D625 would first load $00/$01 from the camera)
 
 ; routines shared between source files
 .global ReadRegion, IsSolid, PutSprite, DrawRoom, LoadRoom, FarCall
 .global ComputeAttr, DrawAll, DrawLink
+.global HudFrame, FarCall0
 .global Split, StartScroll, ScrollStep, SyncStep, FlushQueue
 .global NpcSpawnRoom, NpcUpdate, NpcDraw, NpcTryTalk

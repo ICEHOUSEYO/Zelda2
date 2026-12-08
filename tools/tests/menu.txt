@@ -1,0 +1,15 @@
+loadfile ../build/states/before_rauru.json
+20 RIGHT
+until 736 b
+until 7a38 0 300
+30
+watch 74c 524 7a17
+8 START
+60
+shot s0
+8 START
+60
+shot s1
+100 LEFT
+shot s2
+peek 7a00

@@ -137,6 +137,49 @@ room gen_house
 #______________#
 #######__#######
 
+# ---- wise men's houses ($30-$3A, two rooms, open at the sides) and their cellars ($24-$2F)
+room gen_hall
+################
+#WW####WW####WW#
+#______________#
+#______________#
+#__SS______SS__#
+________________
+________________
+#______________#
+#__SS______SS__#
+#______________#
+#______________#
+#######__#######
+
+room gen_cellar
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+________________
+________________
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+
+room gen_cellar_end
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSS__________SSS
+SS____________SS
+S______________S
+_______________S
+_______________S
+S______________S
+SS____________SS
+SSS__________SSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+
 # ---- generic rooms used until an area gets its own design
 room gen_field
 TTTTTTTTTTTTTTTT

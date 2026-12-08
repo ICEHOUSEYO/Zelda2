@@ -77,3 +77,22 @@ Font in BG tiles `$D0-$FF`: digits `$D0`, letters `A=$DA`, blank `$F4`. The town
 - Leaving a house (mode `$10`) with `$075B != 0` sets `$075C = $075B + 4` and decrements `$075B`; the
   original then restores the saved position.
 - Area tile buffer (all pages of the current area): WRAM `$6000 + page*$D0`, 16 columns x 13 rows per page.
+
+## Wise men, spells, HUD
+- Region 1 area layout: `$00-$1B` towns, `$1C-$21` one-page house interiors, `$30-$3A` wise men's houses
+  (page 0 back to town, east of page 1 → `$24+n`), `$24-$2E` their cellars (the wise man is on page 1).
+- Rauru's wise man door is shut in the area data. His daughter (type `$14`, waits behind the door with
+  `$AF = $80` until Link is near) leads Link in: her dialogue script calls bank 3 `$9A50`
+  (`$05B7,x = 2`, `$05BD,x = $FF`); when she reaches the door, its ground tile in the page buffer becomes
+  a door tile for about 60 frames.
+- Spells are taught by the dialogue script (bank 3 `$B518`): `$077B+n = 1` if `$0783` (magic containers)
+  is high enough. `$0749` = selected spell, `$074A` = active spell + 1, `$076F` = active spell bits.
+- Side-view play (`$D3CC`) each frame: refills from `$070C` (magic) / `$070D` (life), +2 per frame up to
+  containers*32-1; XP gain `$0755/$0756` counted into `$0775/$0776`; bank 0 `$8DC3` casts with Select
+  (cost table `$8D7A + spell*8 + magic level`), bank 0 `$968D` redraws dirty HUD rows (`$074F` bits) into
+  nametable 0 and flags a level-up (`$074C = 1`).
+- Cast flash (bank 0 `$9235`) writes `$3F10-$3F13`, ending with `$0751` and Link's colours from
+  `$69D2/$69D8/$69DE`.
+- NMI `$C1CD` (runs while `$0729` is set) handles the Start spell menu (`$0524`, bank 0 `$9D91`), the
+  level-up menu and the dialogue box.
+- Object update routines: table at WRAM `$6D8D` (init `$6D45`), indexed by type.

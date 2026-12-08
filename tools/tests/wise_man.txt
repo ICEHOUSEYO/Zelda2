@@ -1,0 +1,103 @@
+loadfile ../build/states/before_rauru.json
+20 RIGHT
+until 736 b
+until 561 1 3000 LEFT
+until 736 b
+4
+until 7a05 2 900 LEFT
+until 7a38 0 200
+40
+peek b6 b7 b8 b9 ba bb a1 a2 a3 a4 a5 a6 af 4e 7a20
+watch 74c 5b7 736 561 3b 75b 77b 7a00 7a05
+poke 7a00 40
+poke 7a01 48
+poke 4e 30
+poke 7a20 48
+poke 7a26 0
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+until 74c 0 600
+until 5b7 0 400
+shot w0
+poke 7a00 30
+poke 7a01 38
+30 UP
+until 736 b 600
+30
+shot w1
+peek 561 7a05 7a06 717 b6 b7 a1 a2
+until 7a05 1 900 RIGHT
+until 7a38 0 200
+shot w2
+until 561 24 900 RIGHT
+until 736 b 600
+30
+shot w3
+until 7a05 1 900 RIGHT
+until 7a38 0 200
+30
+shot w4
+peek 561 7a05 7a06 717 b6 b7 b8 a1 a2 a3 4e 4f 7a20 7a21 af b0 783
+poke 7a00 b0
+poke 7a01 48
+poke 7a26 0
+4 B
+40
+shot w5
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+20
+4 B
+until 74c 0 900
+60
+shot w6
+peek 77b 77c 77d 77e 77f 780 781 782 749 773

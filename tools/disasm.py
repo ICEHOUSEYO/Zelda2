@@ -103,4 +103,5 @@ def main():
             i = j
     open(out, 'w').write('\n'.join(lines) + '\n')
 
-main()
+if __name__ == "__main__":
+    main()

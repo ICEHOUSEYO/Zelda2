@@ -1,0 +1,9 @@
+loadfile ../build/states/before_rauru.json
+20 RIGHT
+until 736 b
+until 7a38 0 300
+30
+poke 756 23
+60
+peek 775 776 756
+shot x0
