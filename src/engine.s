@@ -1020,18 +1020,20 @@ ComputeAttr:
 
 ; ---------------------------------------------------------------- sprites
 ; metasprite ids (tiles 4*id .. 4*id+3)
-MS_DOWN0 = 0
-MS_UP0   = 2
-MS_SIDE0 = 4
-MS_ATKD  = 6
-MS_ATKU  = 7
-MS_ATKS  = 8
+T_SIDE0  = 0                ; Link's 8x16 tiles (see tools/gfx.py)
+T_BACK   = 4
+T_FRONT  = 6
+T_ATKD   = 8
+T_ATKU   = 10
+T_ATKS   = 12
 MS_SWORDH = 9
 TILE_SWORDV = 40
 
 HopArc:     .byte 1,3,5,6,7,8,9,10,10,11,11,11,11,10,10,9,8,7,6,5,3,1
-WalkFrame:  .byte MS_DOWN0, MS_UP0, MS_SIDE0, MS_SIDE0
-AtkFrame:   .byte MS_ATKD, MS_ATKU, MS_ATKS, MS_ATKS
+WalkTile:   .byte T_FRONT, T_BACK
+SideAttr:   .byte 0, $40
+AtkTile:    .byte T_ATKD, T_ATKU, T_ATKS, T_ATKS
+AtkAttr:    .byte 0, 0, 0, $40
 
 ; Sprite 0 sits invisibly (behind the background) on the HUD, exactly as in the original:
 ; the dialogue code waits for its hit to split the screen.
@@ -1072,55 +1074,41 @@ DrawLink:
     sec
     sbc HopArc-1,x
 :   sta tmp0                ; OAM y
+    ; One 8x16 sprite, the overworld Link's: walking down/up flips the same frame, walking
+    ; sideways alternates two frames (drawn facing left).
     ldx td_dir
     lda td_atk
-    beq :+
-    lda AtkFrame,x
-    jmp @have
-:   lda td_anim
+    beq @walk
+    lda AtkTile,x
+    ldy AtkAttr,x
+    jmp @put
+@walk:
+    lda td_anim
     lsr a
     lsr a
     lsr a
     and #1
-    clc
-    adc WalkFrame,x
-@have:
+    cpx #2
+    bcs @side
+    tay                     ; up/down: flip every 8 frames
+    beq :+
+    ldy #$40
+:   lda WalkTile,x
+    jmp @put
+@side:
     asl a
-    asl a
-    sta tmp1                ; tile base
-    lda td_dir
-    cmp #2
-    beq @flip
-    lda tmp1
-    ldx #0
-    ldy td_px
-    jsr PutSprite
-    lda tmp1
-    clc
-    adc #2
-    ldx #0
-    pha
+    adc #T_SIDE0
+    ldy SideAttr-2,x
+@put:
+    sta tmp1
+    tya
+    tax
     lda td_px
     clc
-    adc #8
+    adc #4
     tay
-    pla
-    jsr PutSpriteAt8
-    jmp DrawSword
-@flip:
     lda tmp1
-    clc
-    adc #2
-    ldx #$40
-    ldy td_px
     jsr PutSprite
-    lda td_px
-    clc
-    adc #8
-    tay
-    lda tmp1
-    ldx #$40
-    jsr PutSpriteAt8
     ; fall through
 DrawSword:
     lda td_atk
@@ -1170,7 +1158,7 @@ DrawSword:
     sta tmp0
     lda td_px
     clc
-    adc #8
+    adc #3                  ; blade under the hand (pose column 2)
     tay
     lda #TILE_SWORDV
     ldx #$01
@@ -1178,11 +1166,11 @@ DrawSword:
 @up:
     lda tmp0
     sec
-    sbc #13
+    sbc #10
     sta tmp0
     lda td_px
     clc
-    adc #9
+    adc #7                  ; blade above the raised hand (pose column 6)
     tay
     lda #TILE_SWORDV
     ldx #$81

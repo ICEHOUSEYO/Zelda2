@@ -53,6 +53,12 @@ screenshots to `build/test/`.
 | `tools/disasm.py` | Disassembler for studying the original, guided by the code/data log |
 | `notes/` | Reverse-engineering notes |
 
+## Graphics
+
+Link is the overworld Link: his four overworld frames are copied at build time from your own
+ROM (so the patch only points at them), with new sword poses drawn to match. All other new
+art is original.
+
 ## Controls (top-down)
 
 - D-pad: walk (4 directions)

@@ -432,9 +432,9 @@ SwordBox:
     lda #0
 :   rts
 ; down, up, left, right (offsets from Link's x/y; negatives wrap)
-SwX0:   .byte 6, 7, <-12, 14
-SwX1:   .byte 18, 19, 2, 28
-SwY0:   .byte 12, <-13, 4, 4
+SwX0:   .byte 4, 7, <-12, 14
+SwX1:   .byte 11, 14, 2, 28
+SwY0:   .byte 12, <-10, 4, 4
 SwY1:   .byte 26, 3, 12, 12
 
 ; Enemy touching Link: the original damage routine does the rest (life, sound, i-frames).
@@ -446,9 +446,9 @@ TouchCheck:
     jsr EnemyBox
     lda td_px
     clc
-    adc #3
+    adc #4
     pha
-    adc #10
+    adc #8
     sta tmp1
     lda td_py
     clc
