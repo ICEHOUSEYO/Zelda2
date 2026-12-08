@@ -36,3 +36,16 @@ FarCall:
     jmp SwitchBank
 @ind:
     jmp (td_far)
+
+; Read one byte from the current region bank (e.g. its door table) while bank 8 is mapped.
+; ptr ($00) = address, Y = index. Returns A. Leaves bank 8 mapped.
+.export ReadRegion
+.segment "P15_D39A_30"
+ReadRegion:
+    jsr RestoreBank
+    lda ($00),y
+    pha
+    lda #TD_BANK
+    jsr SwitchBank
+    pla
+    rts

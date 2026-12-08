@@ -30,6 +30,12 @@ td_col      = $7A16
 td_dialog   = $7A17     ; 1 while an original dialogue box is open
 td_npc_i    = $7A18
 td_ntbase   = $7A19
+td_interior = $7A1A     ; 1 inside a house (entered through a door)
+td_ret_ok   = $7A1B     ; 1 while td_ret_* hold where to put Link back after a house
+td_ret_room = $7A1C
+td_ret_px   = $7A1D
+td_ret_py   = $7A1E
+td_ret_area = $7A1F
 td_npc_y    = $7A20     ; 6 bytes each, indexed by object slot 0-5
 td_npc_dir  = $7A26     ; 0 idle, 1 right, $FF left
 td_npc_t    = $7A2C
@@ -49,9 +55,15 @@ tmp4        = $06
 OamNext     = $7A10
 
 ; original routines
+DoorDepth   = $075B     ; houses entered (the original's counter)
+ReturnPage  = $075C     ; >= 4 when the area is being re-entered from a house
+DoorTable   = $8817     ; region bank: area*4 + page -> (dest area << 2) | dest page, 0 = none
+FIRST_HOUSE = $1C       ; town areas >= this are house interiors
+META_DOOR   = 8
+META_WINDOW = 7
 ORIG_SPAWN  = $D62F     ; spawn object for page $00, column $01 into slot $10 (needs region bank;
                         ; $D625 would first load $00/$01 from the camera)
 
 ; routines shared between source files
-.global IsSolid, PutSprite, DrawRoom, LoadRoom, FarCall
+.global ReadRegion, IsSolid, PutSprite, DrawRoom, LoadRoom, FarCall
 .global NpcSpawnRoom, NpcUpdate, NpcDraw, NpcTryTalk

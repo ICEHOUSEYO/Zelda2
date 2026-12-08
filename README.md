@@ -56,7 +56,8 @@ screenshots to `build/test/`.
 ## Controls (top-down)
 
 - D-pad: walk (4 directions)
-- B: sword
+- B: sword, or talk when next to a townsperson
+- Up into a doorway: enter the house (walk out through the bottom to leave)
 - A: hop (the reworked jump). A short committed leap in the facing direction that clears water.
   If there's no dry landing, Link returns to where he took off.
 
@@ -64,8 +65,8 @@ screenshots to `build/test/`.
 
 1. ~~Setup: toolchain, expanded ROM, hooks, test harness~~
 2. ~~Proof of concept: top-down movement, sword, hop, rooms, area links, Rauru~~ (in progress: polish)
-3. Towns: house interiors, NPCs and dialogue (reusing the game's text), spells and upgrades,
-   smooth scrolling between rooms, HUD updates
+3. Towns (in progress): ~~NPCs and dialogue (reusing the game's text)~~, ~~house doors and
+   interiors~~, spells and upgrades, smooth scrolling between rooms, HUD updates
 4. Enemies and battles: top-down AI for each enemy type, damage, XP, encounter arenas
 5. Palaces: top-down dungeon maps with locked doors, keys, items and bosses. Elevators become stairs, and Downthrust breaks floor blocks.
 6. Graphics and polish: top-down sprites for every character, tilesets per region, balance

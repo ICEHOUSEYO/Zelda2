@@ -37,5 +37,6 @@ BTN_RIGHT = $01
 
 MODE_AREA_EXIT  = $10
 MODE_SIDEVIEW   = $0B
+MODE_DOOR       = $16
 DialogState     = $074C   ; >= 2 while a text box is active
 NmiTick         = $0729   ; side-view sets this each frame so the next NMI runs per-frame work (dialogue)

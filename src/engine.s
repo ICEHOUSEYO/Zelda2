@@ -30,6 +30,10 @@ TD_Init:
     sta td_cmask
     jsr SetSprite0
 
+    lda DoorDepth
+    beq :+
+    lda #1
+:   sta td_interior
     jsr SaveHud
     jsr FindArea
     lda AreaLastPage
@@ -44,6 +48,50 @@ TD_Init:
     sbc #1
 :   sta td_room
     sta LinkPage
+    jsr PlaceLink
+    jsr LoadRoom
+    jsr DrawRoom
+    lda #0
+    sta RenderOff
+    lda #1
+    sta td_inited
+    jmp DrawAll
+
+; Where Link appears when an area starts.
+PlaceLink:
+    lda td_interior
+    beq @outside
+    lda #112                ; in a house: at the doorway, facing in
+    sta td_px
+    lda #160
+    sta td_py
+    lda #1
+    sta td_dir
+    rts
+@outside:
+    lda td_ret_ok           ; back out of a house: in front of its door
+    beq @edge
+    lda #0
+    sta td_ret_ok
+    lda ReturnPage
+    cmp #4
+    bcc @edge
+    lda AreaIndex
+    cmp td_ret_area
+    bne @edge
+    lda td_ret_room
+    cmp td_nrooms
+    bcs @edge
+    sta td_room
+    sta LinkPage
+    lda td_ret_px
+    sta td_px
+    lda td_ret_py
+    sta td_py
+    lda #0
+    sta td_dir
+    rts
+@edge:
     ; page 0: arrived from the west, otherwise from the east
     lda #88
     sta td_py
@@ -53,20 +101,14 @@ TD_Init:
     sta td_px
     lda #3
     sta td_dir
-    bne @placed
+    rts
 @east:
     lda #ROOM_W_PX - 8
     sta td_px
     lda #2
     sta td_dir
 @placed:
-    jsr LoadRoom
-    jsr DrawRoom
-    lda #0
-    sta RenderOff
-    lda #1
-    sta td_inited
-    jmp DrawAll
+    rts
 
 ; ---------------------------------------------------------------- per frame (mode $0B)
 HOP_TIME    = 22
@@ -260,7 +302,10 @@ MoveRight:
 :   rts
 
 MoveUp:
-    jsr AlignX
+    jsr CheckDoor
+    bcc :+
+    rts
+:   jsr AlignX
     ldy td_py
     beq :+
     dey
@@ -275,14 +320,19 @@ MoveDown:
     jsr AlignX
     ldy td_py
     cpy #ROOM_H_PX
-    bcs :+
+    bcc :+
+    lda td_interior
+    beq @r
+    lda td_room
+    jmp ExitArea
+:
     iny
     lda td_px
     jsr HitboxAt
-    bcs :+
+    bcs @r
     inc td_py
     inc td_moving
-:   rts
+@r: rts
 
 ; Would Link's hitbox at (A, Y) overlap a solid metatile?  C=1 yes.
 HitboxAt:
@@ -389,8 +439,12 @@ AlignX:
 
 ; ---------------------------------------------------------------- room changes / exits
 GoWest:
+    lda td_interior
+    bne @out
     lda td_room
     bne :+
+@out:
+    lda td_room
     lda #0
     jmp ExitArea
 :   dec td_room
@@ -399,10 +453,13 @@ GoWest:
     jmp ChangeRoom
 
 GoEast:
+    lda td_interior
+    bne @out
     ldx td_room
     inx
     cpx td_nrooms
     bcc :+
+@out:
     lda td_room
     jmp ExitArea
 :   stx td_room
@@ -421,6 +478,133 @@ ExitArea:
     sta OamBuf
     lda #MODE_AREA_EXIT
     sta GameMode
+    rts
+
+; ---------------------------------------------------------------- doors
+; This room's entry in the region's door table, or 0 (also 0 outside town areas).
+DoorDest:
+    lda RegionIndex
+    cmp #1
+    bne @none
+    lda AreaIndex
+    cmp #FIRST_HOUSE
+    bcs @none
+    asl a
+    asl a
+    adc td_room
+    tay
+    lda #<DoorTable
+    sta ptr
+    lda #>DoorTable
+    sta ptr+1
+    jmp ReadRegion
+@none:
+    lda #0
+    rts
+
+; Up held: if Link stands in a doorway that leads somewhere, go in the way the original does
+; (count the house level, then mode $16 looks the destination up in the door table).
+CheckDoor:
+    lda GameMode            ; already going in (second step this frame)
+    cmp #MODE_SIDEVIEW
+    bne @no
+    lda td_hop
+    bne @no
+    lda td_px
+    clc
+    adc #8
+    pha
+    lda td_py
+    clc
+    adc #8
+    tay
+    pla
+    jsr TileAt
+    cmp #META_DOOR
+    bne @no
+    jsr DoorDest
+    beq @no
+    lda td_room
+    sta td_ret_room
+    lda td_px
+    sta td_ret_px
+    lda td_py
+    clc
+    adc #4
+    sta td_ret_py
+    lda AreaIndex
+    sta td_ret_area
+    lda #1
+    sta td_ret_ok
+    inc DoorDepth
+    lda td_room
+    sta LinkPage
+    lda #$F8
+    sta OamBuf
+    lda #MODE_DOOR
+    sta GameMode
+    sec
+    rts
+@no:
+    clc
+    rts
+
+; C=1 if the original side-view page td_room has a door tile. The area loader keeps every
+; page's tiles in WRAM (16 columns x 13 rows each); the region bank lists the door tile ids.
+DOOR_TILES  = $851A         ; 3 ids, compared by the original at $E0C5
+PageHasDoor:
+    lda #<DOOR_TILES
+    sta ptr
+    lda #>DOOR_TILES
+    sta ptr+1
+    ldy #0
+    jsr ReadRegion
+    sta tmp1
+    iny
+    jsr ReadRegion
+    sta tmp2
+    iny
+    jsr ReadRegion
+    sta tmp3
+    ldx td_room
+    cpx #4
+    bcs @no
+    lda PageBufLo,x
+    sta ptr
+    lda PageBufHi,x
+    sta ptr+1
+    ldy #$CF
+@l: lda (ptr),y
+    cmp tmp1
+    beq @yes
+    cmp tmp2
+    beq @yes
+    cmp tmp3
+    beq @yes
+    dey
+    cpy #$FF
+    bne @l
+@no:
+    clc
+    rts
+@yes:
+    sec
+    rts
+PageBufLo:  .byte $00, $D0, $A0, $70
+PageBufHi:  .byte $60, $60, $61, $62
+
+; A = x, Y = y (playfield pixels) -> A = metatile id there
+TileAt:
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    sta tmp0
+    tya
+    and #$F0
+    ora tmp0
+    tax
+    lda td_map,x
     rts
 
 ; ---------------------------------------------------------------- area / room data
@@ -471,6 +655,17 @@ FindArea:
     lda RegionIndex
     cmp #2
     bcs @palace
+    cmp #1
+    bne :+
+    lda AreaIndex
+    cmp #FIRST_HOUSE
+    bcc :+
+    lda #0
+    sta td_pal
+    lda #<GenHouseList
+    ldx #>GenHouseList
+    bne @set
+:
     lda #0
     sta td_pal
     lda #<GenFieldList
@@ -488,6 +683,7 @@ FindArea:
 
 GenFieldList:   .word room_gen_field
 GenPalaceList:  .word room_gen_palace
+GenHouseList:   .word room_gen_house
 
 ; copy room (td_room, clamped to the list length) into td_map
 LoadRoom:
@@ -515,6 +711,22 @@ LoadRoom:
     iny
     cpy #PF_ROWS * 16
     bne :-
+    jsr DoorDest
+    beq :+
+    jsr PageHasDoor
+    bcs @spawn
+:   ldx #PF_ROWS * 16 - 1
+@dead:
+    lda td_map,x
+    cmp #META_DOOR
+    bne @keep
+    lda #META_WINDOW
+    sta td_map,x
+@keep:
+    dex
+    cpx #$FF
+    bne @dead
+@spawn:
     jmp NpcSpawnRoom
 
 ; ---------------------------------------------------------------- HUD

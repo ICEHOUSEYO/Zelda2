@@ -21,10 +21,10 @@ TTTTTTTTTTTTTTTT
 
 room rauru_out1
 TTTTTTTTTTTTTTTT
-TT*.....TT....TT
-T....B.......*.T
-T..............T
-................
+TT*.....^^^^^.TT
+T....B..^^^^^*.T
+T.......HWDWH..T
+..........:.....
 ::::::::::::::::
 ::::::::::::::::
 ................
@@ -89,21 +89,21 @@ FFFFFFFFFFFFFFFF
 ................
 ...^^^^^...^^^^^
 ...^^^^^...^^^^^
-...HWDWH...HWDWH
+...HWWWH...HWWWH
 FFFFFFFFFFFFFFFF
 
 room rauru_town2
 FFFFFFFFFFFFFFFF
 .^^^^^.....^^^^^
 .^^^^^.....^^^^^
-.HWDWH.....HWDWH
-...:..........:.
+.HWDWH.....HWWWH
+...:............
 ::::::::::::::::
 ::::::::::::::::
 ................
 ....*....^^^^^..
 ..B......^^^^^..
-.........HWDWH..
+.........HWWWH..
 FFFFFFFFFFFFFFFF
 
 room rauru_town3
@@ -121,6 +121,21 @@ FFFFFFFFFFFFFFFF
 FFFFFFFFFFFFFFFF
 
 area 1 1 town rauru_town0 rauru_town1 rauru_town2 rauru_town3
+
+# ---- house interiors (region 1, areas $1C-$21: one house per page)
+room gen_house
+################
+#WW####WW####WW#
+#______________#
+#______________#
+#__SS______SS__#
+#______________#
+#______________#
+#______________#
+#__SS______SS__#
+#______________#
+#______________#
+#######__#######
 
 # ---- generic rooms used until an area gets its own design
 room gen_field
