@@ -1,0 +1,505 @@
+#!/usr/bin/env python3
+"""Background tilesets of the top-down engine.
+
+Each tileset is one 8 KB CHR pair (sprites + background) and a range of metatile ids:
+  town    ids   0-63   CHR 26/27   the original town background bank (4 KB bank 7) with the
+                                   top-down pieces it lacks drawn into its side-view-only slots
+  field   ids  64-127  CHR 28/29   the original overworld bank (4 KB bank 17): the overworld's
+                                   own terrain blocks, for battle arenas
+  palace  ids 128-191  CHR 30/31   the first stage's own placeholder tiles (until stage 5)
+
+Original tiles are copied from the user's ROM at build time, in runs of 32 bytes or more, so
+the BPS patch refers to them instead of containing them. Everything drawn here is new.
+
+A metatile is (name, map char, tiles, palette, solid):
+  tiles    four tile ids TL, TR, BL, BR in the tileset's bank, ('ow', id) for an overworld tile
+           copied into a town slot, or a 16x16 art string (new tiles, allocated in free slots)
+  solid    bit0 blocks walking, bit1 blocks a hop (water: 1)
+
+usage: tilesets.py inc out.inc            write the engine tables
+       tilesets.py preview map.txt dir    draw every room of a map file to dir/<room>.png
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+import gfx  # noqa: E402  (grid, tile_bytes, the placeholder art)
+
+# --------------------------------------------------------------------------- palettes
+# 32 bytes per set: 4 background, 4 sprite palettes. Background palette 0 is the HUD's.
+PALSETS = {
+    'town': [0x0F, 0x30, 0x12, 0x16,  0x0F, 0x30, 0x29, 0x19,  0x0F, 0x27, 0x17, 0x0F,  0x0F, 0x30, 0x10, 0x0F,
+             0x0F, 0x18, 0x36, 0x2A,  0x0F, 0x30, 0x10, 0x00,  0x0F, 0x07, 0x36, 0x16,  0x0F, 0x07, 0x36, 0x12],
+    'palace': [0x0F, 0x30, 0x12, 0x16, 0x0F, 0x1A, 0x0A, 0x07, 0x0F, 0x18, 0x08, 0x07, 0x0F, 0x30, 0x10, 0x00,
+               0x0F, 0x18, 0x36, 0x2A, 0x0F, 0x30, 0x10, 0x00, 0x0F, 0x16, 0x36, 0x12, 0x0F, 0x16, 0x27, 0x30],
+    # the overworld's terrain palettes 0, 1 and 3 as background palettes 1-3
+    'field': [0x0F, 0x30, 0x12, 0x16,  0x0F, 0x30, 0x29, 0x19,  0x0F, 0x30, 0x28, 0x17,  0x0F, 0x30, 0x36, 0x21,
+              0x0F, 0x18, 0x36, 0x2A,  0x0F, 0x30, 0x10, 0x00,  0x0F, 0x16, 0x36, 0x12,  0x0F, 0x16, 0x27, 0x30],
+}
+PALSET_ORDER = ['town', 'palace', 'field']          # td_pal values (maps.py PALETTES)
+PALSET_TILESET = {'town': 'town', 'palace': 'palace', 'field': 'field'}
+
+# --------------------------------------------------------------------------- new art
+# Palette keys as in gfx.py: '.'=0, 1-3.
+ART = {
+    # cobbled street, town palette 3 (white, grey, black)
+    'cobble': """
+1111.21111111.21
+1222.21222222.22
+1222.21222222.22
+.22..2.222222..2
+................
+2111111.2111111.
+2222222.2222222.
+2222222.2222222.
+22222...222222..
+................
+1111.21111111.21
+1222.21222222.22
+1222.21222222.22
+.22..2.222222..2
+................
+2111111.2111111.
+""",
+    # wooden fence on grass, palette 2 (orange, brown, black)
+    # white picket fence on grass, palette 1 (white, green, dark green)
+    'fence': """
+2222222222222222
+2112222222222112
+1111222222221111
+1113333333331113
+1111111111111113
+1113333333331113
+1113222222221113
+1113222222221113
+1113222222221113
+1113333333331113
+1111111111111113
+1113333333331113
+1113222222221113
+1113222222221113
+2333222222222333
+2222222222222222
+""",
+    # flowers in grass, palette 1 (white, green, dark green)
+    'flowers': """
+3232323232323232
+2323231232323232
+3232311123232323
+2323231232321232
+3232323232311123
+2321232323231232
+3211123232323232
+2321232323232323
+3232323232323232
+2323232323212323
+3232312323111232
+2323111232212323
+3232312323232323
+2323232323232321
+3232323232323211
+2323232323232321
+""",
+    # grass, palette 1: the town's own grass is a side-view strip; this one tiles both ways
+    'grass': """
+2222222222222222
+2232222222222222
+2323222222223222
+2222222222232322
+2222222222222222
+2222222322222222
+2222223232222222
+2222222222222222
+2222222222222322
+2232222222223232
+2323222222222222
+2222222222222222
+2222222322222222
+2222223232222222
+2222222222222222
+2222222222222222
+""",
+    # tiled floor, palette 3
+    'floor': """
+3333333333333333
+3111111231111112
+3122222231222222
+3122222231222222
+3122222231222222
+3122222231222222
+3122222231222222
+3222222232222222
+3333333333333333
+3111111231111112
+3122222231222222
+3122222231222222
+3122222231222222
+3122222231222222
+3122222231222222
+3222222232222222
+""",
+    # cellar stone, palette 3
+    'cellarwall': """
+3333333333333333
+2222222312222223
+2222222312222223
+2222222312222223
+3333333333333333
+2223122222222231
+2223122222222231
+2223122222222231
+3333333333333333
+2222222312222223
+2222222312222223
+2222222312222223
+3333333333333333
+2223122222222231
+2223122222222231
+2223122222222231
+""",
+    # cellar floor, palette 3
+    'cellarfloor': """
+3333333333333333
+3333333333333333
+3323333333333333
+3333333333332333
+3333333333333333
+3333333333333333
+3333333233333333
+3333333333333333
+3333333333333333
+3333333333333333
+3333333333323333
+3233333333333333
+3333333333333333
+3333333333333333
+3333323333333333
+3333333333333333
+""",
+    # pond water, HUD palette 0 (white, blue, red)
+    'water': """
+2222222222222222
+2222222222222222
+2211122222222222
+2222211222222222
+2222222222222222
+2222222222221112
+2222222222111222
+2222222222222222
+2222222222222222
+2222222222222222
+2221112222222222
+2211222222222222
+2222222222222222
+2222222222222112
+2222222222211222
+2222222222222222
+""",
+    # round bush on grass, palette 1 (white, green, dark green)
+    'bush': """
+2222223333222222
+2222333313332222
+2223331333313222
+2233313333331322
+2233333313333322
+2333133333133332
+2333333133333132
+2331333333313332
+2333331333333332
+2333133333133332
+2233333313333322
+2223313333133222
+2222333333332222
+2222223333222222
+2222222222222222
+2222222222222222
+""",
+    # stone well, palette 3 (white, grey, black)
+    'well': """
+....33333333....
+..331111111133..
+.31122222222113.
+.31233333333213.
+3123333333333213
+3123333333333213
+3123333333333213
+3123333333333213
+.31233333333213.
+.31122222222113.
+..331111111133..
+...3222222223...
+...3211111123...
+...3222222223...
+....33333333....
+................
+""",
+    # signpost, palette 2
+    'sign': """
+................
+................
+.33333333333333.
+3111111111111113
+3122222222222213
+3121313133131213
+3122222222222213
+3121331313131213
+3122222222222213
+3111111111111113
+.33333311333333.
+......3213......
+......3213......
+......3213......
+......3333......
+................
+""",
+    # table, palette 2
+    'table': """
+................
+.33333333333333.
+3111111111111113
+3122222222222213
+3122222222222213
+3122222222222213
+3122222222222213
+3111111111111113
+3333333333333333
+.3223......3223.
+.3223......3223.
+.3223......3223.
+.3223......3223.
+.3333......3333.
+................
+................
+""",
+    # dark doorway into the next room, palette 2
+    'doorway': """
+3333333333333333
+3333333333333333
+3333333333333333
+3333333333333333
+3333333333333333
+3333333333333333
+3333333333333333
+3333333333333333
+3333333333333333
+3333333333333333
+3333333333333333
+3333333333333333
+3333333333333333
+3333333333333333
+3333333333333333
+3333333333333333
+""",
+}
+
+# --------------------------------------------------------------------------- tilesets
+# town: original town tiles (bank 7). 3c-3f window, 40-41 door planks, 42 brick wall, 43 bricks,
+# 45 roof, 47-4a door frame, 4b ground, 4c-4f bush, 54 white brick, 5a stone, ff dark.
+TOWN = [
+    ('void', 'X', [0xF4] * 4, 0, 3),
+    ('grass', '.', 'grass', 1, 0),
+    ('path', ':', 'cobble', 3, 0),
+    ('tree', 'T', [('ow', 0x68), ('ow', 0x6A), ('ow', 0x69), ('ow', 0x6B)], 1, 3),
+    ('wall', '#', [0x43, 0x43, 0x43, 0x43], 2, 3),
+    ('roof', '^', [0x45, 0x45, 0x45, 0x45], 2, 3),
+    ('eave', '=', [0x45, 0x45, 0xFF, 0xFF], 2, 3),
+    ('window', 'W', [0x3C, 0x3E, 0x3D, 0x3F], 2, 3),
+    ('door', 'D', [0x41, 0x40, 0x47, 0x48], 2, 0),           # META_DOOR = 8
+    ('doortop', 'd', [0x49, 0x4A, 0x40, 0x40], 2, 3),
+    ('winlow', 'w', [0x3D, 0x3F, 0x42, 0x42], 2, 3),
+    ('house', 'H', [0x42, 0x42, 0x42, 0x42], 2, 3),
+    ('water', '~', 'water', 0, 1),
+    ('fence', 'F', 'fence', 1, 3),
+    ('bush', 'B', 'bush', 1, 3),
+    ('flowers', '*', 'flowers', 1, 0),
+    ('stone', 'S', [0x5A, 0x5A, 0x5A, 0x5A], 3, 3),
+    ('floor', '_', 'floor', 3, 0),
+    ('boulder', 'O', [('ow', 0x56), ('ow', 0x58), ('ow', 0x57), ('ow', 0x59)], 2, 3),
+    ('cellarwall', 'C', 'cellarwall', 3, 3),
+    ('cellarfloor', ',', 'cellarfloor', 3, 0),
+    ('table', 't', 'table', 2, 3),
+    ('doorway', 'o', 'doorway', 2, 0),
+    ('brick', 'b', [0x54, 0x54, 0x54, 0x54], 3, 3),
+]
+TOWN_COPIES = [(17, 0x56, 4), (17, 0x68, 4)]   # overworld boulder, forest
+TOWN_FREE = list(range(0x00, 0x37))
+
+# field: the overworld terrain blocks (bank 0 $87A3, TL BL TR BR) with their palettes.
+OW_PAL = {0: 1, 1: 2, 3: 3}
+FIELD = [
+    ('desert', ':', 4, 0),
+    ('grass', '.', 5, 0),
+    ('forest', 'T', 6, 3),
+    ('swamp', ',', 7, 0),
+    ('grave', '+', 8, 3),
+    ('road', '=', 9, 0),
+    ('lava', 'L', 10, 3),
+    ('mountain', 'M', 11, 3),
+    ('water', '~', 12, 1),
+    ('boulder', 'O', 14, 3),
+    ('bridge', 'H', 3, 0),
+    ('cave', 'X', 1, 3),
+]
+
+LEGACY_CHARS = {'void': 'X', 'grass': '.', 'path': ':', 'tree': 'T', 'wall': '#', 'roof': '^',
+                'house': 'H', 'window': 'W', 'door': 'D', 'water': '~', 'fence': 'F', 'bush': 'B',
+                'flower': '*', 'stone': 'S', 'floor': '_'}
+LEGACY_PAL = [0, 1, 2, 1, 2, 2, 2, 2, 2, 3, 2, 1, 1, 3, 2]
+LEGACY_SOLID = [3, 0, 0, 3, 3, 3, 3, 3, 0, 1, 3, 3, 0, 3, 0]
+
+BASE = {'town': 0, 'field': 64, 'palace': 128}
+CHR_PAIR = {'town': 26, 'field': 28, 'palace': 30}
+
+
+def chr_rom(rom_path):
+    return open(rom_path, 'rb').read()[16 + 0x20000:]
+
+
+def ow_blocks(rom_path):
+    prg = open(rom_path, 'rb').read()[16:]
+    t = prg[0x07A3:0x07A3 + 64]
+    p = prg[0x07E3:0x07E3 + 16]
+    return [(t[4 * k], t[4 * k + 2], t[4 * k + 1], t[4 * k + 3], p[k]) for k in range(16)]
+
+
+def build(rom_path):
+    """-> {tileset: (bg_bank_bytes, [(name, char, (tl,tr,bl,br), pal, solid)])}"""
+    c = chr_rom(rom_path)
+    out = {}
+
+    # town
+    bank = bytearray(c[7 * 0x1000:8 * 0x1000])
+    free = list(TOWN_FREE)
+    copied = {}
+    for src, start, n in TOWN_COPIES:
+        for i in range(len(free) - n + 1):
+            if free[i + n - 1] - free[i] == n - 1:
+                break
+        dst = free[i]
+        del free[i:i + n]
+        bank[dst * 16:(dst + n) * 16] = c[src * 0x1000 + start * 16:src * 0x1000 + (start + n) * 16]
+        for k in range(n):
+            copied[start + k] = dst + k
+    seen = {}
+
+    def new_tile(b):
+        if b in seen:
+            return seen[b]
+        t = free.pop(0)
+        bank[t * 16:t * 16 + 16] = b
+        seen[b] = t
+        return t
+
+    metas = []
+    for name, ch, spec, pal, solid in TOWN:
+        if isinstance(spec, str):
+            g = gfx.grid(ART[spec])
+            assert len(g) == 16 and all(len(r) == 16 for r in g), name
+            tl = [new_tile(gfx.tile_bytes(g, x, y)) for x, y in ((0, 0), (8, 0), (0, 8), (8, 8))]
+        else:
+            tl = [copied[t[1]] if isinstance(t, tuple) else t for t in spec]
+        metas.append((name, ch, tuple(tl), pal, solid))
+    out['town'] = (bytes(bank), metas)
+
+    # field
+    bank = bytearray(c[17 * 0x1000:18 * 0x1000])
+    # the HUD's tiles as the town bank has them (incl. $C5, the sprite-0 marker under "LIFE")
+    bank[0xC4 * 16:0x1000] = c[7 * 0x1000 + 0xC4 * 16:8 * 0x1000]
+    bank = bytes(bank)
+    blocks = ow_blocks(rom_path)
+    metas = []
+    for name, ch, k, solid in FIELD:
+        tl, tr, bl, br, p = blocks[k]
+        metas.append((name, ch, (tl, tr, bl, br), OW_PAL.get(p, 1), solid))
+    out['field'] = (bank, metas)
+
+    # palace: the placeholder art of the first stages
+    data = gfx.build(rom_path)
+    metas = []
+    for m, name in enumerate(gfx.MT_ORDER):
+        metas.append((name, LEGACY_CHARS[name], (4 * m, 4 * m + 1, 4 * m + 2, 4 * m + 3),
+                      LEGACY_PAL[m], LEGACY_SOLID[m]))
+    out['palace'] = (data[0x1000:0x2000], metas)
+    return out
+
+
+def legends():
+    """{tileset: {char: metatile id}}"""
+    res = {'town': {m[1]: i for i, m in enumerate(TOWN)},
+           'field': {m[1]: BASE['field'] + i for i, m in enumerate(FIELD)},
+           'palace': {LEGACY_CHARS[n]: BASE['palace'] + i for i, n in enumerate(gfx.MT_ORDER)}}
+    for ts, leg in res.items():
+        assert len(leg) == len({'town': TOWN, 'field': FIELD, 'palace': gfx.MT_ORDER}[ts]), ts
+    return res
+
+
+def chr_banks(rom_path):
+    """24 KB for CHR 4 KB banks 26-31: sprites + background for each tileset."""
+    spr = gfx.build(rom_path)[:0x1000]
+    ts = build(rom_path)
+    return b''.join(spr + ts[name][0] for name in ('town', 'field', 'palace'))
+
+
+def write_inc(rom_path, path):
+    ts = build(rom_path)
+    tabs = {k: [0] * 192 for k in ('TL', 'TR', 'BL', 'BR', 'Pal', 'Solid')}
+    lines = ['; generated by tools/tilesets.py -- do not edit']
+    for name, (_, metas) in ts.items():
+        for i, (mname, ch, t, pal, solid) in enumerate(metas):
+            mid = BASE[name] + i
+            for k, v in zip(('TL', 'TR', 'BL', 'BR'), t):
+                tabs[k][mid] = v
+            tabs['Pal'][mid] = pal
+            tabs['Solid'][mid] = solid
+            lines.append('MT_%s_%s = %d' % (name.upper(), mname.upper(), mid))
+    for k, v in tabs.items():
+        lines.append('Mt%s:' % k)
+        for r in range(0, 192, 16):
+            lines.append('  .byte ' + ','.join('$%02X' % x for x in v[r:r + 16]))
+    lines.append('; per palette set (td_pal): 32 palette bytes, CHR pair')
+    lines.append('Palettes:')
+    for p in PALSET_ORDER:
+        lines.append('  .byte ' + ','.join('$%02X' % x for x in PALSETS[p]))
+    lines.append('PalChr:')
+    lines.append('  .byte ' + ','.join('%d' % CHR_PAIR[PALSET_TILESET[p]] for p in PALSET_ORDER))
+    open(path, 'w').write('\n'.join(lines) + '\n')
+
+
+# --------------------------------------------------------------------------- previews
+def jspal():
+    import re
+    s = open(os.path.join(os.path.dirname(__file__), 'jsnes', 'ppu', 'palette-table.js')).read()
+    v = [int(x, 16) for x in re.search(r'Uint32Array\(\[(.*?)\]', s).group(1).split(',')]
+    return [(x & 255, (x >> 8) & 255, (x >> 16) & 255) for x in v]
+
+
+def render(rows, tsname, palset, rom_path, ts=None):
+    from PIL import Image
+    ts = ts or build(rom_path)
+    bank, metas = ts[tsname]
+    leg = {ch: m for m in metas for ch in [m[1]]}
+    pal = PALSETS[palset]
+    rgb = jspal()
+    im = Image.new('RGB', (len(rows[0]) * 16, len(rows) * 16))
+    for my, r in enumerate(rows):
+        for mx, ch in enumerate(r):
+            _, _, t, p, _ = leg[ch]
+            for q, (dx, dy) in enumerate(((0, 0), (8, 0), (0, 8), (8, 8))):
+                b = bank[t[q] * 16:t[q] * 16 + 16]
+                for y in range(8):
+                    for x in range(8):
+                        v = ((b[y] >> (7 - x)) & 1) | (((b[y + 8] >> (7 - x)) & 1) << 1)
+                        im.putpixel((mx * 16 + dx + x, my * 16 + dy + y), rgb[pal[p * 4 + v] if v else pal[0]])
+    return im
+
+
+if __name__ == '__main__':
+    rom = os.path.join(os.path.dirname(__file__), '..', 'rom', 'z2.nes')
+    if sys.argv[1] == 'inc':
+        write_inc(rom, sys.argv[2])
+    elif sys.argv[1] == 'preview':
+        import maps
+        os.makedirs(sys.argv[3], exist_ok=True)
+        ts = build(rom)
+        for name, (tsname, palset, rows) in maps.read_rooms(sys.argv[2]).items():
+            render(rows, tsname, palset, rom, ts).resize((512, 384)).save(os.path.join(sys.argv[3], name + '.png'))

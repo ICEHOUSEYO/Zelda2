@@ -6,3 +6,4 @@ build/
 tools/node_modules/
 src/gen_maps.inc
 __pycache__/
+src/gen_tiles.inc

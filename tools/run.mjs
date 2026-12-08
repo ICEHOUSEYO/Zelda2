@@ -91,6 +91,7 @@ for (let raw of lines) {
   const [cmd, ...args] = line.split(/\s+/);
   if (cmd === 'shot') { shot(args[0]); continue; }
   if (cmd === 'ram') { ram(args[0]); continue; }
+  if (cmd === 'wram') { const b = Buffer.alloc(0x2000); for (let i = 0; i < 0x2000; i++) b[i] = nes.cpu.mem[0x6000 + i]; fs.writeFileSync(path.join(outDir, args[0] + '.wram'), b); continue; }
   if (cmd === 'save') { states[args[0]] = JSON.stringify(nes.toJSON()); continue; }
   if (cmd === 'load') { nes.fromJSON(JSON.parse(states[args[0]])); continue; }
   if (cmd === 'watch') { watch = args.map(a => parseInt(a, 16)); last = watch.map(() => -1); continue; }

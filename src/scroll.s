@@ -169,13 +169,22 @@ StreamColumn:
     lsr a
     tay                     ; td_map index: row * 16 + column
 @row:
+    sty tmp3
     lda td_map,y
-    asl a
-    asl a
-    ora tmp1
+    tay
+    lda tmp1
+    bne @right
+    lda MtTL,y
     sta td_buf,x
-    ora #2
+    lda MtBL,y
+    jmp @put
+@right:
+    lda MtTR,y
+    sta td_buf,x
+    lda MtBR,y
+@put:
     sta td_buf+1,x
+    ldy tmp3
     inx
     inx
     tya

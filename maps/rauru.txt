@@ -1,43 +1,45 @@
-# Top-down rooms. Each room: "room NAME" then 12 rows of 16 chars.
-# Legend (see tools/maps.py):  . grass  : path  T tree  # wall  ^ roof  H house wall
-#   W window  D door  ~ water  F fence  B bush  * flowers  S stone  _ floor  X void
+# Top-down rooms. Each room: "room NAME [TILESET]" then 12 rows of 16 chars (see tools/maps.py).
+# Town legend (tools/tilesets.py):  . grass  : street  T tree  ^ roof  = eave  H wall
+#   W window (w its lower half)  d door top  D doorway  ~ water  F fence  B bush  * flowers
+#   S stone  O boulder  # brick  C cellar wall  , cellar floor  _ floor
+#   t table  o dark doorway  b white brick  X void
 # An area lists its rooms west->east, one room per original side-view page:
 #   area REGION AREA PALETTE room0 room1 ...
 
 # ---- Rauru, east outskirts (region 1, area 2; entered from the overworld on the east)
 room rauru_out0
 TTTTTTTTTTTTTTTT
-FFFFFFF..TTTTTTT
-F......*...B..TT
-F..............T
-F...............
+TTTFFFF..TTTTTTT
+T*.....*...B..TT
+T..............T
+T...............
 ::::::::::::::::
 ::::::::::::::::
-F...............
-F......*.......T
-F..B.........B.T
-FFFFFFF..TTTTTTT
+T...............
+T......*.......T
+T..B.........B.T
+TTTFFFF..TTTTTTT
 TTTTTTTTTTTTTTTT
 
 room rauru_out1
 TTTTTTTTTTTTTTTT
-TT*.....^^^^^.TT
-T....B..^^^^^*.T
-T.......HWDWH..T
-..........:.....
+TT*....======.TT
+T....B.HWWdWH*.T
+T......HwwDwH..T
+T...............
 ::::::::::::::::
 ::::::::::::::::
 ................
-T..B....~......T
-T.*.....~....B.T
-TT......~TT..TTT
+T..B....~~.....T
+T.*.....~~...B.T
+TT......~~TT.TTT
 TTTTTTTTTTTTTTTT
 
 room rauru_out2
 TTTTTTTTTTTTTTTT
-TTTTT.....TTTTTT
+TTTTT..B..TTTTTT
 TT..B...*...B.TT
-T...............
+T..............T
 ................
 ::::::::::::::::
 ::::::::::::::::
@@ -50,7 +52,7 @@ TTTTTTTTTTTTTTTT
 room rauru_out3
 TTTTTTTTTTTTTTTT
 TTT.*....TT..TTT
-TT.....B......TT
+TT.....B...B..TT
 T..*..........*T
 ................
 ::::::::::::::::
@@ -63,148 +65,62 @@ TTTTTTTTTTTTTTTT
 
 area 1 2 town rauru_out0 rauru_out1 rauru_out2 rauru_out3
 
-# ---- Rauru town (region 1, area 1)
+# ---- Rauru town (region 1, area 1). Houses are seen from the front: roof, eave, then the
+# wall with its windows and door (the door's lower half is the doorway Link walks into).
 room rauru_town0
-FFFFFFFFFFFFFFFF
-.^^^^^....^^^^^.
-.^^^^^....^^^^^.
-.HWDWH....HWDWH.
-.....:......:...
+TT^^^^^^TT^^^^^^
+TT======TT======
+.HWdWWWH.THWWWWH
+.HwDwwwH.THwwwwH
+.........*......
 ::::::::::::::::
 ::::::::::::::::
-................
-.^^^^^...*......
-.^^^^^......B...
-.HWDWH..........
-FFFFFFFFFFFFFFFF
+.^^^^^^...*.....
+.======..B..FFF.
+.HWWWWH....F***F
+.HwwwwH....F***F
+TTTTTTTTTTTTTTTT
 
 room rauru_town1
-FFFFFFFFFFFFFFFF
-..^^^^^^...*....
-..^^^^^^........
-..HWHDHW....~~..
-......:....~~~~.
+^^^^^^^^TTTTTTTT
+========T...*..T
+HWWWWdWH..~~~..T
+HwwwwDwH.~~~~~..
+.....:..........
 ::::::::::::::::
 ::::::::::::::::
 ................
-...^^^^^...^^^^^
-...^^^^^...^^^^^
-...HWWWH...HWWWH
-FFFFFFFFFFFFFFFF
+...^^^^^^..^^^^^
+...======..=====
+...HWWWWH..HWWWH
+TTTHwwwwHTTHwwwH
 
 room rauru_town2
-FFFFFFFFFFFFFFFF
-.^^^^^.....^^^^^
-.^^^^^.....^^^^^
-.HWDWH.....HWWWH
-...:............
+T^^^^^^T...^^^^^
+T======T...=====
+.HWdWWWH...HWWWH
+.HwDwwwH...HwwwH
+...:....*.......
 ::::::::::::::::
 ::::::::::::::::
 ................
-....*....^^^^^..
-..B......^^^^^..
-.........HWWWH..
-FFFFFFFFFFFFFFFF
+....*....^^^^^^.
+..B......======.
+.........HWWWWH.
+TTTTTTTTTHwwwwHT
 
 room rauru_town3
-FFFFFFFFFFFFFFFF
-..^^^^^.....B...
-..^^^^^.........
-..HWDWH....*....
+TT^^^^^^...B..TT
+TT======.......T
+..HWdWWH...*...T
+..HwDwwH........
 ....:...........
 ::::::::::::::::
 ::::::::::::::::
 ................
-.^^^^^......*...
-.^^^^^..B.......
-.HWDWH..........
-FFFFFFFFFFFFFFFF
+.^^^^^^.........
+.======.SSSS..B.
+.HWWWWH.SSSS....
+THwwwwHTTTTTTTTT
 
 area 1 1 town rauru_town0 rauru_town1 rauru_town2 rauru_town3
-
-# ---- house interiors (region 1, areas $1C-$21: one house per page)
-room gen_house
-################
-#WW####WW####WW#
-#______________#
-#______________#
-#__SS______SS__#
-#______________#
-#______________#
-#______________#
-#__SS______SS__#
-#______________#
-#______________#
-#######__#######
-
-# ---- wise men's houses ($30-$3A, two rooms, open at the sides) and their cellars ($24-$2F)
-room gen_hall
-################
-#WW####WW####WW#
-#______________#
-#______________#
-#__SS______SS__#
-________________
-________________
-#______________#
-#__SS______SS__#
-#______________#
-#______________#
-#######__#######
-
-room gen_cellar
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-________________
-________________
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-
-room gen_cellar_end
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-SSS__________SSS
-SS____________SS
-S______________S
-_______________S
-_______________S
-S______________S
-SS____________SS
-SSS__________SSS
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-
-# ---- generic rooms used until an area gets its own design
-room gen_field
-TTTTTTTTTTTTTTTT
-T..............T
-T...B......B...T
-T..............T
-................
-................
-................
-................
-T..............T
-T...B......B...T
-T..............T
-TTTTTTTTTTTTTTTT
-
-room gen_palace
-SSSSSSSSSSSSSSSS
-S______________S
-S_SS________SS_S
-S______________S
-________________
-________________
-________________
-________________
-S______________S
-S_SS________SS_S
-S______________S
-SSSSSSSSSSSSSSSS

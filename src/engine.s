@@ -15,8 +15,6 @@ TD_Init:
     sta $2001
     lda #1
     sta RenderOff
-    lda #TD_CHR
-    jsr SetChrBank
     lda #$B0                ; NMI on, 8x16 sprites, BG at $1000
     sta PpuCtrl
     lda #0
@@ -51,6 +49,9 @@ TD_Init:
 :
     jsr SaveHud
     jsr FindArea
+    ldx td_pal              ; the area's tileset: CHR pair
+    lda PalChr,x
+    jsr SetChrBank
     jsr SpellPalette
     lda AreaLastPage
     clc
@@ -472,7 +473,7 @@ IsSolid:
     tax
     lda td_map,x
     tax
-    lda MetaSolid,x
+    lda MtSolid,x
     and td_cmask
     cmp #1                  ; C=1 if any selected bit set
     rts
@@ -740,16 +741,13 @@ FindArea:
     inc ptr+1
     bne @loop
 @generic:
-    lda #1
-    sta td_listlen
     lda RegionIndex
+    beq @field
     cmp #2
     bcs @palace
-    cmp #1
-    bne :+
     lda AreaIndex
     cmp #FIRST_HOUSE
-    bcc :+
+    bcc @town
     ldx #0
     cmp #FIRST_CELLAR
     bcc @house
@@ -758,7 +756,7 @@ FindArea:
     bcc @house
     ldx #4
 @house:
-    lda #0
+    lda #PAL_TOWN
     sta td_pal
     txa
     lsr a
@@ -771,29 +769,58 @@ FindArea:
     tax
     pla
     jmp @set
-:
-    lda #0
+@town:                      ; a town without its own design yet
+    lda #PAL_TOWN
     sta td_pal
-    lda #<GenFieldList
-    ldx #>GenFieldList
+    lda #LIST_GEN_TOWN_LEN
+    sta td_listlen
+    lda #<list_gen_town
+    ldx #>list_gen_town
     bne @set
-@palace:
-    lda #1
+@field:                     ; a battle: dressed like the overworld terrain it started on
+    lda #PAL_FIELD
     sta td_pal
-    lda #<GenPalaceList
-    ldx #>GenPalaceList
+    lda Terrain
+    sec
+    sbc #4
+    cmp #FIELD_KINDS
+    bcc :+
+    lda #1                  ; (grass)
+:   tay
+    lda FieldLens,y
+    sta td_listlen
+    tya
+    asl a
+    tay
+    lda FieldLists,y
+    ldx FieldLists+1,y
+    jmp @set
+@palace:
+    lda #PAL_PALACE
+    sta td_pal
+    lda #LIST_GEN_PALACE_LEN
+    sta td_listlen
+    lda #<list_gen_palace
+    ldx #>list_gen_palace
 @set:
     sta td_list
     stx td_list+1
     rts
 
-GenFieldList:   .word room_gen_field
-GenPalaceList:  .word room_gen_palace
-GenHouseList:   .word room_gen_house
-GenCellarList:  .word room_gen_cellar, room_gen_cellar_end
-GenHallList:    .word room_gen_hall
-GenHouseLists:  .word GenHouseList, GenCellarList, GenHallList
-GenHouseLens:   .byte 1, 2, 1
+Terrain     = $0563         ; overworld terrain under Link when the battle started
+PAL_TOWN    = 0
+PAL_PALACE  = 1
+PAL_FIELD   = 2
+; by terrain - 4: desert, grass, forest, swamp, graveyard, road, lava, mountain, water
+FIELD_KINDS = 9
+FieldLists: .word list_field_desert, list_field_grass, list_field_forest, list_field_swamp
+            .word list_field_grave, list_field_road, list_field_lava, list_field_mountain
+            .word list_field_water
+FieldLens:  .byte LIST_FIELD_DESERT_LEN, LIST_FIELD_GRASS_LEN, LIST_FIELD_FOREST_LEN
+            .byte LIST_FIELD_SWAMP_LEN, LIST_FIELD_GRAVE_LEN, LIST_FIELD_ROAD_LEN
+            .byte LIST_FIELD_LAVA_LEN, LIST_FIELD_MOUNTAIN_LEN, LIST_FIELD_WATER_LEN
+GenHouseLists:  .word list_gen_house, list_gen_cellar, list_gen_hall
+GenHouseLens:   .byte LIST_GEN_HOUSE_LEN, LIST_GEN_CELLAR_LEN, LIST_GEN_HALL_LEN
 
 ; copy room (td_room, clamped to the list length) into td_map
 LoadRoom:
@@ -824,23 +851,11 @@ LoadRoom:
     lda #0
     sta td_locked
     sta td_dooropen
-    jsr DoorDest
-    beq :+
+    jsr DoorDest            ; (a door that leads nowhere stays shut: CheckDoor)
+    beq @spawn
     jsr PageHasDoor
     bcs @spawn
     inc td_locked           ; shut: opens when its owner goes in ahead of Link
-    bne @spawn
-:   ldx #PF_ROWS * 16 - 1
-@dead:
-    lda td_map,x
-    cmp #META_DOOR
-    bne @keep
-    lda #META_WINDOW
-    sta td_map,x
-@keep:
-    dex
-    cpx #$FF
-    bne @dead
 @spawn:
     jmp NpcSpawnRoom
 
@@ -924,18 +939,24 @@ DrawNT:
     sta tmp1                ; 0 = top tile row, 2 = bottom
 @trow:
     ldx tmp0
-    ldy #16
+    lda #16
+    sta tmp2
 @mcol:
-    lda td_map,x
-    asl a
-    asl a
-    ora tmp1
+    ldy td_map,x
+    lda tmp1
+    bne @bot
+    lda MtTL,y
     sta $2007
-    clc
-    adc #1
+    lda MtTR,y
+    jmp @put
+@bot:
+    lda MtBL,y
+    sta $2007
+    lda MtBR,y
+@put:
     sta $2007
     inx
-    dey
+    dec tmp2
     bne @mcol
     lda tmp1
     eor #2
@@ -1004,7 +1025,7 @@ ComputeAttr:
     lda td_map,x
     stx tmp4
     tax
-    lda MetaPal,x
+    lda MtPal,x
 :   dey
     bmi :+
     asl a
@@ -1199,11 +1220,6 @@ PutSpriteAt16:
 
 
 ; ---------------------------------------------------------------- tables
-; per metatile: void grass path tree wall roof house window door water fence bush flower stone floor
-MetaPal:   .byte 0, 1, 2, 1, 2, 2, 2, 2, 2, 3, 2, 1, 1, 3, 2
-; bit0: blocks walking, bit1: blocks a hop (water only blocks walking)
-MetaSolid: .byte 3, 0, 0, 3, 3, 3, 3, 3, 0, 1, 3, 3, 0, 3, 0
-
 ; The spell-cast flash (bank 0 $9235) ends by writing sprite palette 0 from the side-view
 ; area's tables: the sky colour ($0751, which lands in the universal background) and Link's
 ; colours. Point them at the top-down ones.
@@ -1225,12 +1241,5 @@ SpellPalette:
     sta $69DE
     rts
 
-Palettes:
-    ; 0: town / field
-    .byte $0F,$30,$12,$16, $0F,$1A,$0A,$07, $0F,$37,$27,$17, $0F,$21,$11,$30
-    .byte $0F,$18,$36,$2A, $0F,$30,$10,$00, $0F,$16,$36,$12, $0F,$16,$27,$30
-    ; 1: palace
-    .byte $0F,$30,$12,$16, $0F,$1A,$0A,$07, $0F,$18,$08,$07, $0F,$30,$10,$00
-    .byte $0F,$18,$36,$2A, $0F,$30,$10,$00, $0F,$16,$36,$12, $0F,$16,$27,$30
-
+.include "gen_tiles.inc"     ; metatile tables, palette sets (tools/tilesets.py)
 .include "gen_maps.inc"

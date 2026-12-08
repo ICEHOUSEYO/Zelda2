@@ -1,0 +1,95 @@
+# Rooms used until an area gets its own design (see tools/maps.py, legends in tools/tilesets.py).
+
+# ---- house interiors (region 1, areas $1C-$23: one house per page). Back wall with windows,
+# wooden floor, the way out at the bottom.
+room gen_house
+################
+#HHWHHHHHHHHWHH#
+#HHwHHHHHHHHwHH#
+#______________#
+#______________#
+#______________#
+#______________#
+#______________#
+#______________#
+#______________#
+#______________#
+#######__#######
+list gen_house gen_house
+
+# ---- wise men's houses ($30-$3A, two rooms, open at the sides) and their cellars ($24-$2F)
+room gen_hall
+################
+#HHWHHHHHHHHWHH#
+#HHwHHHHHHHHwHH#
+#______________#
+#______________#
+________________
+________________
+#______________#
+#______________#
+#______________#
+#______________#
+#######__#######
+list gen_hall gen_hall
+
+room gen_cellar
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+
+room gen_cellar_end
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCC,,,,,,,,,,CCC
+CC,,,,,,,,,,,,CC
+C,,,,,,,,,,,,,,C
+,,,,,,,,,,,,,,,C
+,,,,,,,,,,,,,,,C
+C,,,,,,,,,,,,,,C
+CC,,,,,,,,,,,,CC
+CCC,,,,,,,,,,CCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+list gen_cellar gen_cellar gen_cellar_end
+
+# ---- a town without its own design yet: one house with a door per page
+room gen_town
+TT^^^^^^TTTTTTTT
+TT======T..*...T
+..HWdWWH.......T
+..HwDwwH........
+....:...........
+::::::::::::::::
+::::::::::::::::
+................
+..B......^^^^^^.
+.........======.
+.....*...HWWWWH.
+TTTTTTTTTHwwwwHT
+list gen_town gen_town
+
+# ---- palaces (stage 5 will replace this)
+room gen_palace palace
+SSSSSSSSSSSSSSSS
+S______________S
+S_SS________SS_S
+S______________S
+________________
+________________
+________________
+________________
+S______________S
+S_SS________SS_S
+S______________S
+SSSSSSSSSSSSSSSS
+list gen_palace gen_palace

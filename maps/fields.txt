@@ -1,0 +1,225 @@
+# Battle arenas, dressed like the overworld terrain the battle started on ($0563). The tiles are
+# the overworld's own terrain blocks. Field legend (tools/tilesets.py):
+#   . grass  : desert  T forest  , swamp  + grave  = road  L lava  M mountain  ~ water
+#   O boulder  H bridge  X cave
+# Every room is open on the west and east sides (rows 4-7): an area's pages connect there,
+# and the outer edges lead back to the overworld.
+
+room field_grass0 field
+TTTTTTTTTTTTTTTT
+TTT....TTT....TT
+T..............T
+T....O.....O...T
+................
+................
+................
+................
+T...O......O...T
+T..............T
+TT....TTT....TTT
+TTTTTTTTTTTTTTTT
+
+room field_grass1 field
+TTTTTTTTTTTTTTTT
+TT............TT
+T...TT....TT...T
+T...TT....TT...T
+................
+................
+................
+................
+T....O....O....T
+T..............T
+TTT..........TTT
+TTTTTTTTTTTTTTTT
+list field_grass field_grass0 field_grass1 field_grass0
+
+room field_forest0 field
+TTTTTTTTTTTTTTTT
+TTTTTT....TTTTTT
+TTT..........TTT
+TT....TTTT....TT
+.....TTTTTT.....
+................
+................
+.....TTTTTT.....
+TT....TTTT....TT
+TTT..........TTT
+TTTTTT....TTTTTT
+TTTTTTTTTTTTTTTT
+
+room field_forest1 field
+TTTTTTTTTTTTTTTT
+TTTT..TTTTT..TTT
+TT......T......T
+T...TT......T..T
+.......TT.......
+................
+................
+....T......TT...
+T......TT......T
+TT..T........TTT
+TTTT..TTTT..TTTT
+TTTTTTTTTTTTTTTT
+list field_forest field_forest0 field_forest1 field_forest0
+
+room field_desert0 field
+MMMMMMMMMMMMMMMM
+MM::::::::::::MM
+M::::O::::::O::M
+M::::::::::::::M
+::::::::::::::::
+:::::::OO:::::::
+::::::::::::::::
+::::::::::::::::
+M::O::::::::O::M
+M::::::::::::::M
+MM::::::::::::MM
+MMMMMMMMMMMMMMMM
+
+room field_desert1 field
+MMMMMMMMMMMMMMMM
+M::::::MM::::::M
+M::::::::::::::M
+M::OO::::::OO::M
+::::::::::::::::
+::::::::::::::::
+::::::::::::::::
+::::::::::::::::
+M::::::OO::::::M
+M::::::::::::::M
+MMM::::::::::MMM
+MMMMMMMMMMMMMMMM
+list field_desert field_desert0 field_desert1 field_desert0
+
+room field_swamp0 field
+TTTTTTTTTTTTTTTT
+TT,,,,,,,,,,,,TT
+T,,,~~~,,,,,,,,T
+T,,~~~~~,,,,~~,T
+,,,,~~~,,,,~~~~,
+,,,,,,,,,,,,~~,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+T,,,,,~~~,,,,,,T
+T,,,,~~~~~,,,,,T
+TT,,,,~~~,,,,,TT
+TTTTTTTTTTTTTTTT
+
+room field_swamp1 field
+TTTTTTTTTTTTTTTT
+T,,,,,,TT,,,,,,T
+T,,~~,,,,,,~~~,T
+T,~~~~,,,,,~~,,T
+,,,~~,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,~~,,,,,,
+,,,,,,,~~~~,,,,,
+T,~~,,,,~~,,,,,T
+T~~~~,,,,,,,~~,T
+TT~~,,,,,,,~~~TT
+TTTTTTTTTTTTTTTT
+list field_swamp field_swamp0 field_swamp1 field_swamp0
+
+room field_grave0 field
+MMMMMMMMMMMMMMMM
+MM============MM
+M==+==+==+==+==M
+M==============M
+================
+================
+================
+================
+M==+==+==+==+==M
+M==============M
+MM============MM
+MMMMMMMMMMMMMMMM
+
+room field_grave1 field
+MMMMMMMMMMMMMMMM
+M=+===+==+===+=M
+M==============M
+M=+===+==+===+=M
+================
+================
+================
+================
+M====+====+====M
+M==============M
+MM=+===++===+=MM
+MMMMMMMMMMMMMMMM
+list field_grave field_grave0 field_grave1 field_grave0
+
+room field_road0 field
+TTTTTTTTTTTTTTTT
+TT............TT
+T..O........O..T
+T..............T
+================
+================
+================
+================
+T..............T
+T..O........O..T
+TT............TT
+TTTTTTTTTTTTTTTT
+list field_road field_road0
+
+room field_mountain0 field
+MMMMMMMMMMMMMMMM
+MMM::::::::::MMM
+MM::::O::O::::MM
+M::::::::::::::M
+::::::::::::::::
+::::::::::::::::
+::::::::::::::::
+::::::::::::::::
+M::::MM::MM::::M
+MM::::::::::::MM
+MMM:::O::O:::MMM
+MMMMMMMMMMMMMMMM
+
+room field_mountain1 field
+MMMMMMMMMMMMMMMM
+MMMMM::::::MMMMM
+MM::::MMMM::::MM
+M:O::::::::::O:M
+::::::::::::::::
+::::::::::::::::
+::::::::::::::::
+::::::::::::::::
+M::::O::::O::::M
+MM::::::::::::MM
+MMMM::::::::MMMM
+MMMMMMMMMMMMMMMM
+list field_mountain field_mountain0 field_mountain1 field_mountain0
+
+room field_lava0 field
+MMMMMMMMMMMMMMMM
+MMLLLL::::LLLLMM
+ML::::O::O::::LM
+M::::::::::::::M
+::::::::::::::::
+::::::::::::::::
+::::::::::::::::
+::::::::::::::::
+M::::::::::::::M
+ML::::LLLL::::LM
+MMLL::::::::LLMM
+MMMMMMMMMMMMMMMM
+list field_lava field_lava0
+
+room field_water0 field
+~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+~~~::::::::::~~~
+~::::::::::::::~
+::::::::::::::::
+::::::::::::::::
+::::::::::::::::
+::::::::::::::::
+~::::::::::::::~
+~~::::::::::::~~
+~~~~~::::::~~~~~
+~~~~~~~~~~~~~~~~
+list field_water field_water0

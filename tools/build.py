@@ -12,7 +12,7 @@ ROM layout after expansion (MMC1 / SKROM, 256 KB PRG + 128 KB CHR):
   PRG bank  7     original fixed bank (left unpatched; only mapped for a moment at reset)
   PRG banks 8-14  new code/data for the top-down engine
   PRG bank  15    copy of bank 7 = the new fixed bank at $C000, with hook patches
-  CHR             original 128 KB; empty 4 KB banks 26-31 hold the new graphics
+  CHR             original 128 KB; empty 4 KB banks 26-31 hold the tilesets (tools/tilesets.py)
 
 Patches are ca65 segments named P<bank>_<addr>_<maxlen> (hex), e.g. P15_FF4B_25.
 """
@@ -42,10 +42,12 @@ def main():
     banks.append(bytearray(banks[7]))  # bank 15 = fixed
 
     # graphics
-    run(sys.executable, os.path.join(ROOT, 'tools', 'gfx.py'), os.path.join(BUILD, 'td_chr.bin'), rom_path)
-    gfx = open(os.path.join(BUILD, 'td_chr.bin'), 'rb').read()
-    assert len(gfx) <= 6 * 0x1000
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import tilesets
+    gfx = tilesets.chr_banks(rom_path)
+    assert len(gfx) == 6 * 0x1000
     chr_[26 * 0x1000:26 * 0x1000 + len(gfx)] = gfx
+    tilesets.write_inc(rom_path, os.path.join(SRC, 'gen_tiles.inc'))
 
     # maps -> src/gen_maps.inc
     run(sys.executable, os.path.join(ROOT, 'tools', 'maps.py'), os.path.join(SRC, 'gen_maps.inc'))

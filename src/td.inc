@@ -1,5 +1,4 @@
 ; Shared constants, variables and routine names of the top-down engine (bank 8).
-TD_CHR      = 26        ; CHR 4 KB bank pair 26/27 (8 KB mode value)
 PF_Y        = 48        ; playfield top on screen, pixels
 PF_ROWS     = 12
 ROOM_W_PX   = 240       ; max Link x inside a room
@@ -79,7 +78,6 @@ FIRST_HOUSE = $1C       ; town areas >= this are house interiors
 FIRST_CELLAR = $24      ; $24-$2F: wise men's rooms (reached through $30-$3A)
 FIRST_HALL  = $30       ; $30-$3A: wise men's houses (two rooms)
 META_DOOR   = 8
-META_WINDOW = 7
 ObjLeading  = $05B7     ; ,x  2: the townsperson is leading Link to her house (set by the
                         ;     original dialogue script, $9A50)
 ORIG_SPAWN  = $D62F     ; spawn object for page $00, column $01 into slot $10 (needs region bank;
@@ -91,4 +89,5 @@ ORIG_SPAWN  = $D62F     ; spawn object for page $00, column $01 into slot $10 (n
 .global HudFrame, FarCall0
 .global Split, StartScroll, ScrollStep, SyncStep, FlushQueue
 .global NpcSpawnRoom, NpcUpdate, NpcDraw, NpcTryTalk
+.global MtTL, MtTR, MtBL, MtBR, MtPal, MtSolid, Palettes, PalChr
 .global EnemyPlace, EnemyUpdate, EnemyDraw, HitboxAt, LinkHurtStep, KbMove
