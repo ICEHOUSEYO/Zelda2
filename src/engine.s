@@ -26,6 +26,11 @@ TD_Init:
     sta td_atk
     sta td_anim
     sta td_hop
+    sta td_scroll
+    sta td_sync
+    sta td_sx
+    sta td_nt
+    sta td_bufn
     lda #1
     sta td_cmask
     jsr SetSprite0
@@ -115,10 +120,19 @@ HOP_TIME    = 22
 HOP_EXTRA   = 16            ; extra frames a hop may stretch to find dry land
 
 TD_Play:
+    jsr TD_Frame
+    jmp FlushQueue
+
+TD_Frame:
     lda td_inited
     bne :+
     jmp TD_Init
-:   jsr SetSprite0
+:   jsr Split
+    jsr SetSprite0
+    lda td_scroll
+    beq :+
+    jmp ScrollStep
+:   jsr SyncStep
     lda #0
     sta td_moving
     ; an original dialogue box is open: the NMI runs it while $0729 is set
@@ -133,6 +147,7 @@ TD_Play:
     beq :+
     lda #0                  ; box closed: repaint what it covered
     sta td_dialog
+    sta td_sync
     sta $2001
     jsr DrawRoom
 :   jsr NpcUpdate
@@ -148,6 +163,8 @@ TD_Play:
     lda JoyPressed
     and #BTN_B
     beq @nob
+    lda td_sync             ; (the box needs both nametables up to date)
+    bne :+
     jsr NpcTryTalk
     bcc :+
     jmp DrawAll
@@ -230,7 +247,10 @@ HopStart:
 
 HopStep:
     jsr MoveDir
-    lda FrameCount
+    lda td_scroll           ; hopped into the next room
+    beq :+
+    rts
+:   lda FrameCount
     lsr a
     bcc :+
     jsr MoveDir
@@ -439,21 +459,25 @@ AlignX:
 
 ; ---------------------------------------------------------------- room changes / exits
 GoWest:
-    lda td_interior
+    lda td_scroll           ; (second step of a frame that started a scroll)
+    beq :+
+    rts
+:   lda td_interior
     bne @out
     lda td_room
     bne :+
 @out:
     lda td_room
-    lda #0
     jmp ExitArea
 :   dec td_room
-    lda #ROOM_W_PX
-    sta td_px
-    jmp ChangeRoom
+    lda #1
+    jmp StartScroll
 
 GoEast:
-    lda td_interior
+    lda td_scroll
+    beq :+
+    rts
+:   lda td_interior
     bne @out
     ldx td_room
     inx
@@ -464,12 +488,7 @@ GoEast:
     jmp ExitArea
 :   stx td_room
     lda #0
-    sta td_px
-ChangeRoom:
-    lda #0
-    sta $2001
-    jsr LoadRoom
-    jmp DrawRoom
+    jmp StartScroll
 
 ; A = page to leave from. The original mode $10 looks up where that page leads.
 ExitArea:
@@ -934,7 +953,10 @@ DrawAll:
     lda #4
     sta OamNext
     jsr DrawLink
+    lda td_scroll
+    bne :+
     jmp NpcDraw
+:   rts
 
 DrawLink:
     lda td_py

@@ -109,10 +109,12 @@ for (let raw of lines) {
   if (cmd === 'savefile') { fs.writeFileSync(args[0], JSON.stringify(nes.toJSON())); continue; }
   if (cmd === 'loadfile') { // load a state (possibly from another build) and remap PRG from this ROM
     nes.fromJSON(JSON.parse(fs.readFileSync(args[0], 'utf8')));
+    { const m = nes.ppu.currentMirroring; nes.ppu.currentMirroring = -1; nes.ppu.setMirroring(m); } // rebuild the mirror table
     mm.loadRomBank(nes.cpu.mem[0x769] & 15, 0x8000); mm.loadRomBank(nBanks - 1, 0xc000);
     nes.cpu.onOp = onOp; nes.cpu.onWrite = onWriteFn;
     continue;
   }
+  if (cmd === 'ppu') { console.log('mirroring', nes.ppu.currentMirroring, 'mapper', nes.mmap.mirroring); continue; }
   if (cmd === 'ringdump') { dumpRing(0, 0); continue; }
   if (cmd === 'cdl') { cdlOn = args[0] === 'on'; continue; }
   if (cmd === 'poke') { nes.cpu.mem[parseInt(args[0], 16)] = parseInt(args[1], 16); continue; }

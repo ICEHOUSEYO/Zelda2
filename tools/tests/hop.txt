@@ -3,6 +3,7 @@ loadfile ../build/states/before_rauru.json
 until 736 b
 4
 until 7a05 1 900 LEFT
+until 7a38 0 200
 100 LEFT
 40 DOWN
 shot j0

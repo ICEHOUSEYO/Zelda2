@@ -57,3 +57,23 @@ Unused in all play tested so far (used by the new engine): WRAM `$7A00-$7BFF`. R
 
 ## HUD tiles
 Font in BG tiles `$D0-$FF`: digits `$D0`, letters `A=$DA`, blank `$F4`. The town HUD rows sit at nametable `$2040`.
+
+## PPU, scrolling and the HUD split
+- MMC1 control `$0E` (vertical mirroring) is set by mode 8 (`LC4CB`) for side-view areas: nametables 0/1 sit
+  side by side.
+- NMI start (`$C085`): `$FF = ($FF & $7C) | $0747`, written to PPUCTRL; the buffer copy rewrites PPUCTRL
+  from `$FF` for every entry; the NMI tail (`$C1AB`) writes `$FF | $80` again. The scroll registers are
+  zeroed at `$C0B4`.
+- Side-view play splits the screen under the HUD itself (`$D4B2`): wait for sprite 0, `$FF |= $0746`,
+  write PPUCTRL and `$2005 = $FD`. Skipped while `$074C >= 2` (the dialogue box does its own split).
+- PPU buffer: `$0725` picks the buffer (0 = `$0302`, write index `$0301`). An entry starting with `$4C lo hi`
+  continues at that address, so a buffer elsewhere can be chained on.
+
+## Doors
+- The side-view door check (`$E0C5`) compares the tile under Link with the region bank's `$851A/$851B/$851C`
+  (towns: `$54`, `$EA`, `$58`); with Up held and `$0479 == 0` it does `inc $075B` and mode `$16`.
+- Mode `$16` (`$CFFC`): destination from the region bank's door table `$8817 + area*4 + page`
+  (`area = v>>2`, page `v&3`). Only areas `$00-$1B` have entries; `$1C-$21` are house interiors.
+- Leaving a house (mode `$10`) with `$075B != 0` sets `$075C = $075B + 4` and decrements `$075B`; the
+  original then restores the saved position.
+- Area tile buffer (all pages of the current area): WRAM `$6000 + page*$D0`, 16 columns x 13 rows per page.

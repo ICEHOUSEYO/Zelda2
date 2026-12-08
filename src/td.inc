@@ -40,7 +40,16 @@ td_npc_y    = $7A20     ; 6 bytes each, indexed by object slot 0-5
 td_npc_dir  = $7A26     ; 0 idle, 1 right, $FF left
 td_npc_t    = $7A2C
 td_npc_face = $7A32     ; last walking direction (for drawing)
+td_scroll   = $7A38     ; 1 while scrolling to the next room
+td_sdir     = $7A39     ; 0 east, 1 west
+td_scol     = $7A3A     ; columns streamed so far
+td_sync     = $7A3B     ; columns still to copy into the hidden nametable
+td_snt      = $7A3C     ; nametable being streamed into ($20/$24)
+td_sx       = $7A3D     ; playfield scroll x
+td_nt       = $7A3E     ; nametable the playfield shows (0/1)
+td_bufn     = $7A3F     ; bytes queued in td_buf
 td_attr     = $7A40     ; 64-byte attribute buffer
+td_buf      = $7A80     ; 128 bytes: PPU writes for the next NMI
 td_map      = $7B00     ; 192 bytes: current room metatiles
 td_hud      = $7BC0     ; 64 bytes: HUD rows 2-3 as the original drew them
 
@@ -66,4 +75,6 @@ ORIG_SPAWN  = $D62F     ; spawn object for page $00, column $01 into slot $10 (n
 
 ; routines shared between source files
 .global ReadRegion, IsSolid, PutSprite, DrawRoom, LoadRoom, FarCall
+.global ComputeAttr, DrawAll, DrawLink
+.global Split, StartScroll, ScrollStep, SyncStep, FlushQueue
 .global NpcSpawnRoom, NpcUpdate, NpcDraw, NpcTryTalk
