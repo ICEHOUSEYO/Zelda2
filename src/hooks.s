@@ -1,0 +1,24 @@
+; Patches to the original fixed bank (bank 15 in the expanded ROM).
+.include "z2.inc"
+.import TD_Play
+TD_BANK  = 8
+td_inited = $7A0C          ; cleared whenever an area starts loading
+
+; Mode table: $09 (load area) and $0B (side-view play). Mode $0A stays original: it places
+; Link on the entry page ($3B/$4D), which the top-down engine then reads.
+.segment "P15_C2FE_2"
+    .word TrampLoad
+.segment "P15_C302_2"
+    .word TrampPlay
+
+; Free space before RESET: $FF4C-$FF6F (the $FF at $FF4B is the high byte of a jmp)
+.segment "P15_FF4C_24"
+TrampLoad:
+    lda #0
+    sta td_inited
+    jmp $CF3C               ; original mode $09
+TrampPlay:
+    lda #TD_BANK
+    jsr SwitchBank
+    jsr TD_Play
+    jmp RestoreBank

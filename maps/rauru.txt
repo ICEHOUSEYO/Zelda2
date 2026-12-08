@@ -1,0 +1,152 @@
+# Top-down rooms. Each room: "room NAME" then 12 rows of 16 chars.
+# Legend (see tools/maps.py):  . grass  : path  T tree  # wall  ^ roof  H house wall
+#   W window  D door  ~ water  F fence  B bush  * flowers  S stone  _ floor  X void
+# An area lists its rooms west->east, one room per original side-view page:
+#   area REGION AREA PALETTE room0 room1 ...
+
+# ---- Rauru, east outskirts (region 1, area 2; entered from the overworld on the east)
+room rauru_out0
+TTTTTTTTTTTTTTTT
+FFFFFFF..TTTTTTT
+F......*...B..TT
+F..............T
+F...............
+::::::::::::::::
+::::::::::::::::
+F...............
+F......*.......T
+F..B.........B.T
+FFFFFFF..TTTTTTT
+TTTTTTTTTTTTTTTT
+
+room rauru_out1
+TTTTTTTTTTTTTTTT
+TT*.....TT....TT
+T....B.......*.T
+T..............T
+................
+::::::::::::::::
+::::::::::::::::
+................
+T..B....~......T
+T.*.....~....B.T
+TT......~TT..TTT
+TTTTTTTTTTTTTTTT
+
+room rauru_out2
+TTTTTTTTTTTTTTTT
+TTTTT.....TTTTTT
+TT..B...*...B.TT
+T...............
+................
+::::::::::::::::
+::::::::::::::::
+................
+T....~~~~......T
+TT..~~~~~~...BTT
+TTT..~~~~...TTTT
+TTTTTTTTTTTTTTTT
+
+room rauru_out3
+TTTTTTTTTTTTTTTT
+TTT.*....TT..TTT
+TT.....B......TT
+T..*..........*T
+................
+::::::::::::::::
+::::::::::::::::
+................
+T.....BB..*....T
+TT.B......B...TT
+TTT....*.....TTT
+TTTTTTTTTTTTTTTT
+
+area 1 2 town rauru_out0 rauru_out1 rauru_out2 rauru_out3
+
+# ---- Rauru town (region 1, area 1)
+room rauru_town0
+FFFFFFFFFFFFFFFF
+.^^^^^....^^^^^.
+.^^^^^....^^^^^.
+.HWDWH....HWDWH.
+.....:......:...
+::::::::::::::::
+::::::::::::::::
+................
+.^^^^^...*......
+.^^^^^......B...
+.HWDWH..........
+FFFFFFFFFFFFFFFF
+
+room rauru_town1
+FFFFFFFFFFFFFFFF
+..^^^^^^...*....
+..^^^^^^........
+..HWHDHW....~~..
+......:....~~~~.
+::::::::::::::::
+::::::::::::::::
+................
+...^^^^^...^^^^^
+...^^^^^...^^^^^
+...HWDWH...HWDWH
+FFFFFFFFFFFFFFFF
+
+room rauru_town2
+FFFFFFFFFFFFFFFF
+.^^^^^.....^^^^^
+.^^^^^.....^^^^^
+.HWDWH.....HWDWH
+...:..........:.
+::::::::::::::::
+::::::::::::::::
+................
+....*....^^^^^..
+..B......^^^^^..
+.........HWDWH..
+FFFFFFFFFFFFFFFF
+
+room rauru_town3
+FFFFFFFFFFFFFFFF
+..^^^^^.....B...
+..^^^^^.........
+..HWDWH....*....
+....:...........
+::::::::::::::::
+::::::::::::::::
+................
+.^^^^^......*...
+.^^^^^..B.......
+.HWDWH..........
+FFFFFFFFFFFFFFFF
+
+area 1 1 town rauru_town0 rauru_town1 rauru_town2 rauru_town3
+
+# ---- generic rooms used until an area gets its own design
+room gen_field
+TTTTTTTTTTTTTTTT
+T..............T
+T...B......B...T
+T..............T
+................
+................
+................
+................
+T..............T
+T...B......B...T
+T..............T
+TTTTTTTTTTTTTTTT
+
+room gen_palace
+SSSSSSSSSSSSSSSS
+S______________S
+S_SS________SS_S
+S______________S
+________________
+________________
+________________
+________________
+S______________S
+S_SS________SS_S
+S______________S
+SSSSSSSSSSSSSSSS

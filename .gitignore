@@ -1,0 +1,7 @@
+# game data: never commit
+rom/
+build/
+*.nes
+# test emulator dependencies
+tools/node_modules/
+src/gen_maps.inc

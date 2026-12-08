@@ -1,0 +1,71 @@
+# Zelda II top-down conversion
+
+A ROM hack project that keeps Zelda II's overworld and replaces every side-scrolling
+scene (towns, palaces, battle scenes) with a top-down engine in the style of the first game.
+
+Status: **stage 2 of 6, proof of concept**. Every side-view area now loads as top-down rooms.
+Rauru has hand-drawn rooms; all other areas use placeholder rooms until they get their own design.
+
+## Building
+
+Requirements: `cc65` (ca65/ld65), Python 3, and Node 18+ for the test emulator.
+
+```
+python3 tools/build.py path/to/your/zelda2.nes     # default: rom/z2.nes
+```
+
+The build checks the ROM is Zelda II (USA), then writes `build/z2td.nes` (playable ROM) and
+`build/z2td.bps` (patch). The patch holds only new data: it copies everything else from the
+original ROM, so it can be shared without sharing the game.
+Apply it with Floating IPS, beat, or `python3 tools/apply_bps.py original.nes z2td.bps out.nes`.
+
+`tools/test.sh` builds the ROM, then plays scripted runs in a headless emulator. It saves
+screenshots to `build/test/`.
+
+**Never commit `rom/` or `build/`**: they contain the game's data.
+
+## How it works
+
+- **Expanded ROM.** PRG grows from 128 KB to 256 KB (MMC1/SKROM supports this). Banks 0-6 are original. Bank 15 is a copy of
+  the original fixed bank 7 with small hooks. Banks 8-14 hold the new engine. CHR banks 26-31 were empty in
+  the original and now hold the new graphics.
+- **Hooks.** The game's in-game modes dispatch through a table at `$C2EC` in the fixed bank.
+  - Mode `$09` (area load) is wrapped to reset the engine.
+  - Mode `$0A` stays original, so it still decides which page Link enters on.
+  - Mode `$0B` (side-view play) is replaced by `TD_Play` in bank 8.
+- **Pages become rooms.** Each side-view area is a chain of up to 4 screen-wide "pages". The engine makes each page
+  one 16x12 top-down room. Leaving through the west edge of room 0, or the east edge of the last room,
+  sets the exit page and switches to the original mode `$10`. That original logic follows the game's own area links
+  (for example Rauru outskirts → Rauru town) or returns Link to the overworld. Nothing about world routing had
+  to be rewritten.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `src/engine.s` | Top-down engine: movement, collision, sword, hop, rooms, drawing |
+| `src/hooks.s` | Patches to the fixed bank (mode table entries, trampolines) |
+| `src/z2.inc` | Addresses of original routines and RAM used by the engine |
+| `maps/*.txt` | Room designs as text (legend in the file), compiled by `tools/maps.py` |
+| `tools/gfx.py` | Original pixel art for top-down Link, sword and tiles, as text grids |
+| `tools/build.py` | Build: expand ROM, assemble, link, splice patches, write ROM and BPS |
+| `tools/run.mjs` | Headless test emulator: input scripts, screenshots, RAM watch, code/data log, traces |
+| `tools/disasm.py` | Disassembler for studying the original, guided by the code/data log |
+| `notes/` | Reverse-engineering notes |
+
+## Controls (top-down)
+
+- D-pad: walk (4 directions)
+- B: sword
+- A: hop (the reworked jump). A short committed leap in the facing direction that clears water.
+  If there's no dry landing, Link returns to where he took off.
+
+## Roadmap
+
+1. ~~Setup: toolchain, expanded ROM, hooks, test harness~~
+2. ~~Proof of concept: top-down movement, sword, hop, rooms, area links, Rauru~~ (in progress: polish)
+3. Towns: house interiors, NPCs and dialogue (reusing the game's text), spells and upgrades,
+   smooth scrolling between rooms, HUD updates
+4. Enemies and battles: top-down AI for each enemy type, damage, XP, encounter arenas
+5. Palaces: top-down dungeon maps with locked doors, keys, items and bosses. Elevators become stairs, and Downthrust breaks floor blocks.
+6. Graphics and polish: top-down sprites for every character, tilesets per region, balance

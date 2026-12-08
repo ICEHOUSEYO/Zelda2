@@ -1,0 +1,35 @@
+240
+60 START
+30
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+30
+8 A
+8
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+40
+8 START
+until 736 b
+watch 736 7a05 76c
+2
+shot u0
+200 RIGHT
+shot u1
+200 RIGHT
+shot u2
+300 RIGHT
+shot u3
+120 RIGHT
+300
+shot u4

@@ -1,0 +1,53 @@
+240
+60 START
+30
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+30
+8 A
+8
+8 A
+8
+8 A
+8
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+40
+8 START
+200
+save game
+400 RIGHT
+shot e1
+ram e1
+60
+shot e2
+ram e2
+save ow
+
+240 RIGHT
+32 DOWN
+shot h1
+32 DOWN
+shot h2
+32 RIGHT
+shot h3
+32 RIGHT
+shot h4
+60
+shot h5
+ram h5
+save town
+
+20 LEFT
+20 UP
+savefile ../build/states/before_rauru.json

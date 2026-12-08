@@ -1,0 +1,18 @@
+# addr name   (fixed bank / RAM)
+C07B NMI
+FF70 RESET
+D385 JumpTable
+FFC5 SwitchBank0
+FFC9 RestoreBank
+FFCC SwitchBank
+C2CA StateDispatch
+D174 CheckStateChange
+C1CD NmiModeTick
+CF3C Mode09_LoadArea
+D3CC Mode0B_SideView
+0736 GameMode
+076C TopState
+0769 CurBank
+0561 AreaIndex
+0706 WorldIndex
+0707 RegionIndex

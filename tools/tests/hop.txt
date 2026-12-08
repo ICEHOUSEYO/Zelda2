@@ -1,0 +1,19 @@
+loadfile ../build/states/before_rauru.json
+20 RIGHT
+until 736 b
+4
+until 7a05 1 900 LEFT
+100 LEFT
+40 DOWN
+shot j0
+peek 7a00 7a01 7a02
+12 UP
+30 RIGHT
+peek 7a00 7a01
+shot j1
+4 A
+8
+shot j2
+40
+peek 7a00 7a01
+shot j3
