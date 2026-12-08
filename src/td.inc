@@ -1,0 +1,57 @@
+; Shared constants, variables and routine names of the top-down engine (bank 8).
+TD_CHR      = 26        ; CHR 4 KB bank pair 26/27 (8 KB mode value)
+PF_Y        = 48        ; playfield top on screen, pixels
+PF_ROWS     = 12
+ROOM_W_PX   = 240       ; max Link x inside a room
+ROOM_H_PX   = 176       ; max Link y
+ATK_TIME    = 14
+
+; ---- variables (work RAM never written by the original game in testing)
+td_px       = $7A00
+td_py       = $7A01
+td_dir      = $7A02     ; 0 down, 1 up, 2 left, 3 right
+td_anim     = $7A03
+td_atk      = $7A04
+td_room     = $7A05
+td_nrooms   = $7A06
+td_pal      = $7A07
+td_list     = $7A08     ; 2 bytes: pointer to this area's room-pointer list
+td_listlen  = $7A0A
+td_moving   = $7A0B
+td_inited   = $7A0C     ; 0 until TD_Init has run for the current area (cleared by the mode $09 hook)
+td_hop      = $7A0D     ; hop frames left
+td_hop_ext  = $7A0E
+td_hop_sx   = $7A0F
+td_hop_sy   = $7A11
+td_hop_sr   = $7A12
+td_cmask    = $7A13     ; MetaSolid bits that block: 1 on foot, 2 mid-hop
+td_far      = $7A14     ; 2 bytes: target for FarCall
+td_col      = $7A16
+td_dialog   = $7A17     ; 1 while an original dialogue box is open
+td_npc_i    = $7A18
+td_ntbase   = $7A19
+td_npc_y    = $7A20     ; 6 bytes each, indexed by object slot 0-5
+td_npc_dir  = $7A26     ; 0 idle, 1 right, $FF left
+td_npc_t    = $7A2C
+td_npc_face = $7A32     ; last walking direction (for drawing)
+td_attr     = $7A40     ; 64-byte attribute buffer
+td_map      = $7B00     ; 192 bytes: current room metatiles
+td_hud      = $7BC0     ; 64 bytes: HUD rows 2-3 as the original drew them
+
+; zero-page scratch (free while a mode handler runs)
+ptr         = $00       ; 2 bytes
+tmp0        = $02
+tmp1        = $03
+tmp2        = $04
+tmp3        = $05
+tmp4        = $06
+
+OamNext     = $7A10
+
+; original routines
+ORIG_SPAWN  = $D62F     ; spawn object for page $00, column $01 into slot $10 (needs region bank;
+                        ; $D625 would first load $00/$01 from the camera)
+
+; routines shared between source files
+.global IsSolid, PutSprite, DrawRoom, LoadRoom, FarCall
+.global NpcSpawnRoom, NpcUpdate, NpcDraw, NpcTryTalk

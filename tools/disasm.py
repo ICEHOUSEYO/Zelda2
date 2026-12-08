@@ -96,7 +96,7 @@ def main():
             if mn in ('rts', 'rti', 'jmp'):
                 lines.append('')
         else:
-            j = i
+            j = i + 1
             while j < len(data) and j - i < 16 and not (c[j] & 2) and (j == i or not (base + j in targets or base + j in names)):
                 j += 1
             lines.append('%-10s.byte %s ; %04X' % (lab, ','.join('$%02X' % x for x in data[i:j]), a))

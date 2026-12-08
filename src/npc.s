@@ -1,0 +1,310 @@
+; Townspeople for the top-down engine.
+; Objects are spawned by the original spawner (so every type gets its own init, text ids and
+; flags), then moved and drawn here in top-down. Talking reuses the original dialogue system:
+; we set the same variables the side-view NPC code sets, and the NMI runs the text box.
+.include "z2.inc"
+.include "td.inc"
+
+ObjActive   = $B6       ; ,x  slot 0-5 (object 1-6) in use
+ObjX        = $4E       ; ,x
+ObjType     = $A1       ; ,x
+ObjBusy     = $AF       ; ,x  nonzero: not ready to talk
+ObjTalked1  = $05C3     ; ,x  counters the NPC scripts read
+ObjTalked2  = $05A5
+TalkSlot    = $048B
+
+DialogFlag  = $DE
+
+NPC_PAL     = 2
+MS_VDOWN    = 11
+MS_VSIDE    = 13
+
+.segment "BANK8"
+
+; ---------------------------------------------------------------- spawning
+; Fill the object slots with the current room's (= page's) objects.
+NpcSpawnRoom:
+    ldx #5
+    lda #0
+:   sta ObjActive,x
+    dex
+    bpl :-
+    lda RegionIndex
+    cmp #1                  ; towns only for now; enemies come in a later stage
+    beq :+
+    rts
+:   ; forget which list entries were spawned, so a room repopulates when re-entered
+    ldy #0
+    lda ($D6),y
+    sta tmp4
+    ldy #1
+@clr:
+    cpy tmp4
+    bcs @spawn
+    lda ($D6),y
+    and #$7F
+    sta ($D6),y
+    iny
+    iny
+    bne @clr
+@spawn:
+    lda #<ORIG_SPAWN
+    sta td_far
+    lda #>ORIG_SPAWN
+    sta td_far+1
+    lda #0
+    sta td_col
+@col:
+    ldx #0
+@find:
+    lda ObjActive,x
+    beq @free
+    inx
+    cpx #6
+    bne @find
+    beq @place              ; all slots full
+@free:
+    stx $10
+    lda td_room
+    sta $00
+    lda td_col
+    sta $01
+    jsr FarCall
+    ldx $10
+    lda ObjActive,x
+    bne @col                ; spawned: look for another at this column
+    inc td_col
+    lda td_col
+    cmp #16
+    bne @col
+@place:
+    ldx #5
+@pl:
+    lda ObjActive,x
+    beq @next
+    txa                     ; alternate the two lanes beside the road
+    and #1
+    beq :+
+    lda #96
+    bne :++
+:   lda #72
+:   sta td_npc_y,x
+    lda #0
+    sta td_npc_dir,x
+    sta td_npc_face,x
+    txa
+    asl a
+    asl a
+    asl a
+    asl a
+    ora #$18
+    sta td_npc_t,x
+@next:
+    dex
+    bpl @pl
+    rts
+
+; ---------------------------------------------------------------- wandering
+NpcUpdate:
+    ldx #5
+@l:
+    stx td_npc_i
+    lda ObjActive,x
+    beq @next
+    dec td_npc_t,x
+    bne @move
+    ; pick idle / left / right
+    lda FrameCount
+    eor ObjX,x
+    eor td_npc_y,x
+    and #3
+    beq @idle
+    cmp #1
+    beq @idle
+    cmp #2
+    beq :+
+    lda #1
+    bne :++
+:   lda #$FF
+:   sta td_npc_dir,x
+    sta td_npc_face,x
+    bne @timer
+@idle:
+    lda #0
+    sta td_npc_dir,x
+@timer:
+    lda FrameCount
+    and #$3F
+    ora #$20
+    sta td_npc_t,x
+@move:
+    lda FrameCount
+    and #1
+    bne @next               ; half Link's speed
+    lda td_npc_dir,x
+    beq @next
+    stx td_npc_i
+    bmi @left
+    lda ObjX,x
+    cmp #224
+    bcs @stop
+    adc #15
+    jsr NpcBlocked
+    bcs @stop
+    inc ObjX,x
+    bne @next
+@left:
+    lda ObjX,x
+    cmp #16
+    bcc @stop
+    sbc #1
+    jsr NpcBlocked
+    bcs @stop
+    dec ObjX,x
+    jmp @next
+@stop:
+    ldx td_npc_i
+    lda #0
+    sta td_npc_dir,x
+@next:
+    ldx td_npc_i
+    dex
+    stx td_npc_i
+    bpl @l
+    rts
+
+; A = x to test, slot in td_npc_i. Checks the NPC's feet row. C=1 blocked. Returns X = slot.
+NpcBlocked:
+    pha
+    lda td_npc_y,x
+    clc
+    adc #12
+    tay
+    pla
+    jsr IsSolid
+    ldx td_npc_i
+    rts
+
+; ---------------------------------------------------------------- drawing
+NpcDraw:
+    ldx #5
+@l:
+    stx td_npc_i
+    lda ObjActive,x
+    beq @next
+    lda td_npc_y,x
+    clc
+    adc #PF_Y - 1
+    sta tmp0
+    lda td_npc_dir,x
+    beq @front
+    lda FrameCount
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    and #1
+    clc
+    adc #MS_VSIDE
+    asl a
+    asl a
+    sta tmp1
+    lda td_npc_face,x
+    bmi @flip
+    lda tmp1
+    ldy ObjX,x
+    ldx #NPC_PAL
+    jsr PutSprite
+    ldx td_npc_i
+    lda ObjX,x
+    clc
+    adc #8
+    tay
+    lda tmp1
+    clc
+    adc #2
+    ldx #NPC_PAL
+    jsr PutSprite
+    jmp @next
+@flip:
+    lda tmp1
+    clc
+    adc #2
+    ldy ObjX,x
+    ldx #NPC_PAL | $40
+    jsr PutSprite
+    ldx td_npc_i
+    lda ObjX,x
+    clc
+    adc #8
+    tay
+    lda tmp1
+    ldx #NPC_PAL | $40
+    jsr PutSprite
+    jmp @next
+@front:
+    lda #MS_VDOWN * 4
+    sta tmp1
+    ldy ObjX,x
+    ldx #NPC_PAL
+    jsr PutSprite
+    ldx td_npc_i
+    lda ObjX,x
+    clc
+    adc #8
+    tay
+    lda tmp1
+    clc
+    adc #2
+    ldx #NPC_PAL
+    jsr PutSprite
+@next:
+    ldx td_npc_i
+    dex
+    bmi :+
+    jmp @l
+:   rts
+
+; ---------------------------------------------------------------- talking
+; B pressed: talk to a townsperson next to Link, the way the side-view NPC code does it.
+; C=1 if a conversation started.
+NpcTryTalk:
+    ldx #5
+@l:
+    lda ObjActive,x
+    beq @next
+    lda ObjX,x
+    sec
+    sbc td_px
+    bcs :+
+    eor #$FF
+    adc #1
+:   cmp #22
+    bcs @next
+    lda td_npc_y,x
+    sec
+    sbc td_py
+    bcs :+
+    eor #$FF
+    adc #1
+:   cmp #22
+    bcs @next
+    lda ObjBusy,x
+    bne @next
+    stx TalkSlot
+    lda #2
+    sta DialogState
+    sta DialogFlag
+    inc ObjTalked1,x
+    lda #0
+    sta $0400
+    inc ObjTalked2,x
+    lda #0
+    sta td_npc_dir,x        ; stop and face Link
+    sec
+    rts
+@next:
+    dex
+    bpl @l
+    clc
+    rts

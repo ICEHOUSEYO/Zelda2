@@ -54,9 +54,10 @@ function dumpRing(a, v) {
   console.log('TRAP write $' + a.toString(16) + '=' + v.toString(16) + ' at frame ' + frameNo + '\n' + out.join(' '));
 }
 let logw = new Set(); let logwN = 0;
-nes.cpu.onWrite = (a, v) => { if (logw.has(a) && logwN++ < 400) console.log('W $' + a.toString(16) + '=' + v.toString(16) + ' pc ' + (ring[(ringI + ring.length - 1) % ring.length] & 0xffff).toString(16) + ' f' + frameNo + ' line ' + nes.ppu.line + ' ron ' + nes.ppu.renderingOn + ' md ' + nes.ppu.maskDelay + ' v ' + nes.ppu.vramAddress.toString(16));
-   if (a === trapAddr && !trapped && (trapVal < 0 || v === trapVal)) { trapped = true; dumpRing(a, v); }
+const onWriteFn = (a, v) => { if (logw.has(a) && logwN++ < 400) console.log('W $' + a.toString(16) + '=' + v.toString(16) + ' pc ' + (ring[(ringI + ring.length - 1) % ring.length] & 0xffff).toString(16) + ' f' + frameNo + ' line ' + nes.ppu.line + ' ron ' + nes.ppu.renderingOn + ' md ' + nes.ppu.maskDelay + ' v ' + nes.ppu.vramAddress.toString(16));
+   if (a === trapAddr && !trapped && (trapVal === -1 || (trapVal === -2 ? v !== 0 : v === trapVal))) { trapped = true; dumpRing(a, v); }
    if (a < 0x2000) wmap[a & 0x7ff] = 1; else if (a >= 0x6000 && a < 0x8000) wmap[a] = 1; };
+nes.cpu.onWrite = onWriteFn;
 const C = jsnes.Controller;
 const BTN = { A: C.BUTTON_A, B: C.BUTTON_B, SELECT: C.BUTTON_SELECT, START: C.BUTTON_START,
   UP: C.BUTTON_UP, DOWN: C.BUTTON_DOWN, LEFT: C.BUTTON_LEFT, RIGHT: C.BUTTON_RIGHT };
@@ -94,7 +95,7 @@ for (let raw of lines) {
   if (cmd === 'load') { nes.fromJSON(JSON.parse(states[args[0]])); continue; }
   if (cmd === 'watch') { watch = args.map(a => parseInt(a, 16)); last = watch.map(() => -1); continue; }
   if (cmd === 'vram') { const b = Buffer.alloc(0x4000); for (let i = 0; i < 0x4000; i++) b[i] = nes.ppu.vramMem[nes.ppu.vramMirrorTable[i]]; fs.writeFileSync(path.join(outDir, args[0] + '.vram'), b); continue; }
-  if (cmd === 'trap') { trapAddr = parseInt(args[0], 16); trapVal = args[1] ? parseInt(args[1], 16) : -1; trapped = false; continue; }
+  if (cmd === 'trap') { trapAddr = parseInt(args[0], 16); trapVal = args[1] === 'nz' ? -2 : (args[1] ? parseInt(args[1], 16) : -1); trapped = false; continue; }
   if (cmd === 'until') { // until ADDR VAL [max] [buttons...]
     const a = parseInt(args[0], 16), v = parseInt(args[1], 16), mx = parseInt(args[2] || '3000', 10);
     for (const b of Object.values(BTN)) nes.buttonUp(1, b);
@@ -109,8 +110,10 @@ for (let raw of lines) {
   if (cmd === 'loadfile') { // load a state (possibly from another build) and remap PRG from this ROM
     nes.fromJSON(JSON.parse(fs.readFileSync(args[0], 'utf8')));
     mm.loadRomBank(nes.cpu.mem[0x769] & 15, 0x8000); mm.loadRomBank(nBanks - 1, 0xc000);
+    nes.cpu.onOp = onOp; nes.cpu.onWrite = onWriteFn;
     continue;
   }
+  if (cmd === 'ringdump') { dumpRing(0, 0); continue; }
   if (cmd === 'cdl') { cdlOn = args[0] === 'on'; continue; }
   if (cmd === 'poke') { nes.cpu.mem[parseInt(args[0], 16)] = parseInt(args[1], 16); continue; }
   if (cmd === 'peek') { console.log(args.map(a => a + '=' + nes.cpu.mem[parseInt(a, 16)].toString(16).padStart(2, '0')).join(' ')); continue; }

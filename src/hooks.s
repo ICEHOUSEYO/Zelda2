@@ -22,3 +22,17 @@ TrampPlay:
     jsr SwitchBank
     jsr TD_Play
     jmp RestoreBank
+
+; Far call from the engine bank into original code that expects the region bank at $8000.
+; Calls (td_far) with CurBank mapped, then maps the engine bank back. A is not preserved.
+; Free space $FEAA-$FECF in the original ($FEA9 is an rts).
+td_far = $7A14
+.export FarCall
+.segment "P15_FEAA_1E"
+FarCall:
+    jsr RestoreBank
+    jsr @ind
+    lda #TD_BANK
+    jmp SwitchBank
+@ind:
+    jmp (td_far)

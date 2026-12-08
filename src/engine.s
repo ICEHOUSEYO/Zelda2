@@ -6,43 +6,7 @@
 .include "z2.inc"
 .export TD_Play
 
-TD_CHR      = 26        ; CHR 4 KB bank pair 26/27 (8 KB mode value)
-PF_Y        = 48        ; playfield top on screen, pixels
-PF_ROWS     = 12
-ROOM_W_PX   = 240       ; max Link x inside a room
-ROOM_H_PX   = 176       ; max Link y
-ATK_TIME    = 14
-
-; ---- variables (work RAM never written by the original game in testing)
-td_px       = $7A00
-td_py       = $7A01
-td_dir      = $7A02     ; 0 down, 1 up, 2 left, 3 right
-td_anim     = $7A03
-td_atk      = $7A04
-td_room     = $7A05
-td_nrooms   = $7A06
-td_pal      = $7A07
-td_list     = $7A08     ; 2 bytes: pointer to this area's room-pointer list
-td_listlen  = $7A0A
-td_moving   = $7A0B
-td_inited   = $7A0C     ; 0 until TD_Init has run for the current area (cleared by the mode $09 hook)
-td_hop      = $7A0D     ; hop frames left
-td_hop_ext  = $7A0E
-td_hop_sx   = $7A0F
-td_hop_sy   = $7A11
-td_hop_sr   = $7A12
-td_cmask    = $7A13     ; MetaSolid bits that block: 1 on foot, 2 mid-hop
-td_attr     = $7A40     ; 64-byte attribute buffer
-td_map      = $7B00     ; 192 bytes: current room metatiles
-td_hud      = $7BC0     ; 64 bytes: HUD rows 2-3 as the original drew them
-
-; zero-page scratch (free while a mode handler runs)
-ptr         = $00       ; 2 bytes
-tmp0        = $02
-tmp1        = $03
-tmp2        = $04
-tmp3        = $05
-tmp4        = $06
+.include "td.inc"
 
 .segment "BANK8"
 ; ---------------------------------------------------------------- init (first frame of mode $0B)
@@ -64,8 +28,7 @@ TD_Init:
     sta td_hop
     lda #1
     sta td_cmask
-    lda #$F8
-    sta OamBuf              ; sprite 0 (side-view split marker) hidden
+    jsr SetSprite0
 
     jsr SaveHud
     jsr FindArea
@@ -103,7 +66,7 @@ TD_Init:
     sta RenderOff
     lda #1
     sta td_inited
-    jmp DrawLink
+    jmp DrawAll
 
 ; ---------------------------------------------------------------- per frame (mode $0B)
 HOP_TIME    = 22
@@ -113,10 +76,24 @@ TD_Play:
     lda td_inited
     bne :+
     jmp TD_Init
-:   lda #$F8
-    sta OamBuf
+:   jsr SetSprite0
     lda #0
     sta td_moving
+    ; an original dialogue box is open: the NMI runs it while $0729 is set
+    lda DialogState
+    beq @nodlg
+    lda #1
+    sta td_dialog
+    inc NmiTick
+    jmp DrawAll
+@nodlg:
+    lda td_dialog
+    beq :+
+    lda #0                  ; box closed: repaint what it covered
+    sta td_dialog
+    sta $2001
+    jsr DrawRoom
+:   jsr NpcUpdate
     lda td_hop
     beq @nohop
     jmp HopStep
@@ -124,14 +101,17 @@ TD_Play:
     lda td_atk
     beq @noatk
     dec td_atk
-    jmp DrawLink
+    jmp DrawAll
 @noatk:
     lda JoyPressed
     and #BTN_B
     beq @nob
-    lda #ATK_TIME
+    jsr NpcTryTalk
+    bcc :+
+    jmp DrawAll
+:   lda #ATK_TIME
     sta td_atk
-    jmp DrawLink
+    jmp DrawAll
 @nob:
     lda JoyPressed
     and #BTN_A
@@ -149,7 +129,7 @@ TD_Play:
     lda td_moving
     beq :+
     inc td_anim
-:   jmp DrawLink
+:   jmp DrawAll
 
 ; held d-pad -> td_dir, C=1 if any direction held (vertical wins)
 ReadDir:
@@ -204,7 +184,7 @@ HopStart:
     sta td_hop_ext
     lda #2
     sta td_cmask
-    jmp DrawLink
+    jmp DrawAll
 
 HopStep:
     jsr MoveDir
@@ -244,7 +224,7 @@ HopStep:
     lda #0
     sta td_hop
 @draw:
-    jmp DrawLink
+    jmp DrawAll
 
 ; ---------------------------------------------------------------- movement
 ; Hitbox: x+2..x+13, y+8..y+15 (lower half, so Link can stand "in front of" tall tiles).
@@ -535,7 +515,7 @@ LoadRoom:
     iny
     cpy #PF_ROWS * 16
     bne :-
-    rts
+    jmp NpcSpawnRoom
 
 ; ---------------------------------------------------------------- HUD
 ; Keep the status rows the original area loader drew (nametable rows 2-3).
@@ -579,8 +559,16 @@ DrawRoom:
     inx
     dey
     bne :-
-    ; nametable 0: HUD rows 0-5
-    lda #$20
+    jsr ComputeAttr
+    lda #$20                ; the room goes into both nametables: the original dialogue
+    jsr DrawNT              ; box draws into $2400 and shows that nametable while open
+    lda #$24
+    jmp DrawNT
+
+DrawNT:
+    sta td_ntbase
+    ; HUD rows 0-5
+    lda td_ntbase
     sta $2006
     lda #$00
     sta $2006
@@ -631,6 +619,20 @@ DrawRoom:
     sta tmp0
     cmp #PF_ROWS * 16
     bne @mrow
+    lda td_ntbase
+    ora #$03
+    sta $2006
+    lda #$C0
+    sta $2006
+    ldx #0
+:   lda td_attr,x
+    sta $2007
+    inx
+    cpx #64
+    bne :-
+    rts
+
+ComputeAttr:
     ; attributes
     ldx #63
     lda #0
@@ -686,16 +688,6 @@ DrawRoom:
     inx
     cpx #PF_ROWS * 16
     bne @attr
-    lda #$23
-    sta $2006
-    lda #$C0
-    sta $2006
-    ldx #0
-:   lda td_attr,x
-    sta $2007
-    inx
-    cpx #64
-    bne :-
     rts
 
 ; ---------------------------------------------------------------- sprites
@@ -713,9 +705,26 @@ HopArc:     .byte 1,3,5,6,7,8,9,10,10,11,11,11,11,10,10,9,8,7,6,5,3,1
 WalkFrame:  .byte MS_DOWN0, MS_UP0, MS_SIDE0, MS_SIDE0
 AtkFrame:   .byte MS_ATKD, MS_ATKU, MS_ATKS, MS_ATKS
 
-DrawLink:
+; Sprite 0 sits invisibly (behind the background) on the HUD, exactly as in the original:
+; the dialogue code waits for its hit to split the screen.
+SetSprite0:
+    lda #$0E
+    sta OamBuf
+    lda #$C5
+    sta OamBuf+1
+    lda #$21
+    sta OamBuf+2
+    lda #$6A
+    sta OamBuf+3
+    rts
+
+DrawAll:
     lda #4
     sta OamNext
+    jsr DrawLink
+    jmp NpcDraw
+
+DrawLink:
     lda td_py
     clc
     adc #PF_Y - 1
@@ -863,7 +872,6 @@ PutSpriteAt16:
     sta OamNext
     rts
 
-OamNext = $7A10
 
 ; ---------------------------------------------------------------- tables
 ; per metatile: void grass path tree wall roof house window door water fence bush flower stone floor
