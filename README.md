@@ -90,7 +90,9 @@ woman, the wise man and the soldier are still recognisable. Other new art is ori
 2. ~~Proof of concept: top-down movement, sword, hop, rooms, area links, Rauru~~ (in progress: polish)
 3. Towns (in progress): ~~NPCs and dialogue (reusing the game's text)~~, ~~house doors and
    interiors~~, ~~smooth scrolling between rooms~~, ~~spells from the wise men~~, ~~HUD updates~~
-   (left for later: the other towns' own room designs, healing-lady houses tested end to end)
+   ~~the other towns' rooms (tools/town_import.py drafts them from the side-view pages: each
+   building becomes a house in the same place, with the original's wall material and doors)~~
+   (left for later: healing-lady houses tested end to end)
 4. ~~Enemies and battles~~: ~~encounter arenas spawn their enemies~~, ~~sword damage,
    contact damage and XP with the original numbers~~, ~~knockback and invincibility~~,
    ~~game over~~, ~~a behaviour and new art for every west Hyrule enemy type~~, ~~thrown rocks,

@@ -1,0 +1,250 @@
+# Every town's rooms (region 1, areas $04-$18): each page draws, townspeople walk the street.
+240
+60 START
+30
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+30
+8 A
+8
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+40
+8 START
+until 736 b
+until 736 b
+200 RIGHT
+200 RIGHT
+until 736 6 3000 RIGHT
+until 736 b 600
+4
+save arena
+load arena
+poke 706 0
+poke 707 1
+poke 561 0
+poke 3b 0
+poke 736 0
+poke 73d 0
+20
+save towns
+load towns
+poke 561 4
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t04_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 5
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t05_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 6
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t06_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 7
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t07_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 8
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t08_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 9
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t09_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 a
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t0a_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 b
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t0b_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 c
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t0c_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 d
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t0d_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 e
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t0e_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 f
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t0f_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 10
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t10_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 11
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t11_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 12
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t12_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 13
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t13_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 14
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t14_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 15
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t15_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 16
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t16_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 17
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t17_0
+peek 561 7a05 7a00 7a01
+load towns
+poke 561 18
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+shot t18_0
+peek 561 7a05 7a00 7a01
+# a door: area $0B (west) page 0 leads to house area $1F
+load towns
+poke 561 b
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+100
+until 7a05 0 400 LEFT
+150
+peek 7a05 7a00 7a01
+poke 7a00 b0
+poke 7a01 40
+until 561 1f 300 UP
+60
+peek 561 7a05 7a00 7a01
+shot door
+until 561 b 600 DOWN
+60
+peek 561 7a05 7a00 7a01
+shot door_out

@@ -220,3 +220,14 @@ Font in BG tiles `$D0-$FF`: digits `$D0`, letters `A=$DA`, blank `$F4`. The town
   Both overworld banks use the same encounter areas (`$8409`), but bank 2's type numbers are
   other enemies: desert `$16`/`$18`/`$19`, grass `$14`/`$17`/`$18`, forest `$0D`/`$0E`/`$15`/`$1A`,
   swamp `$11`/`$12`/`$17`, graveyard and lava `$06`/`$1C`, road `$01`.
+
+## Towns
+
+- Region 1 areas `$00`-`$18` are the same in every world (PRG bank 3). `$00` repeats Rauru (`$01`) and
+  `$03` repeats `$04`. A page's door table entry (`$8817 + area*4 + page`) of `$C0` or more leads to a
+  wise man's house (`$30`-`$3A`); those doors are shut in the side view (tile `$89`/`$8A`/`$8B`, no door
+  tile in the ground row). Usable doors have `$54`/`$58`/`$EA` in the ground row under them.
+- Side-view wall tiles: `$CD`-`$D2` brick, `$4E`/`$4F`/`$86` white, `$80`-`$89` planks, `$D7`-`$D9`
+  a fountain or statue.
+- Going through New Kasuto's page-1 door (area `$16` to `$23`) crashes the original in the test
+  emulator too (jump to `$ADC5` during mode 9), at least from a poked state.

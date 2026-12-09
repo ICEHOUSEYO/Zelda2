@@ -109,7 +109,7 @@ for (let raw of lines) {
     for (const b of Object.values(BTN)) nes.buttonUp(1, b);
     for (const bn of args.slice(3)) nes.buttonDown(1, BTN[bn]);
     let k = 0;
-    while (nes.cpu.mem[a] !== v && k < mx) { nes.frame(); frameNo++; k++; if (watch.length) doWatch(); }
+    while (nes.cpu.mem[a] !== v && k < mx) { try { nes.frame(); } catch (e) { dumpRing(0, 0); console.log("mmc1 area", nes.mmap.prgSwitchingArea, "size", nes.mmap.prgSwitchingSize, "c000bank", bankAtC000, "8000bank", bankAt8000, "sp", nes.cpu.REG_SP.toString(16)); throw e; } frameNo++; k++; if (watch.length) doWatch(); }
     if (k >= mx) console.log('until timeout', args.join(' '));
     continue;
   }
@@ -131,7 +131,7 @@ for (let raw of lines) {
   const n = parseInt(cmd, 10);
   for (const b of Object.values(BTN)) nes.buttonUp(1, b);
   for (const a of args) nes.buttonDown(1, BTN[a]);
-  for (let i = 0; i < n; i++) { try { nes.frame(); } catch (e) { dumpRing(0, 0); throw e; } frameNo++; if (watch.length) doWatch(); }
+  for (let i = 0; i < n; i++) { try { nes.frame(); } catch (e) { dumpRing(0, 0); console.log("mmc1 area", nes.mmap.prgSwitchingArea, "size", nes.mmap.prgSwitchingSize, "c000bank", bankAtC000, "8000bank", bankAt8000, "sp", nes.cpu.REG_SP.toString(16)); throw e; } frameNo++; if (watch.length) doWatch(); }
 }
 for (const b of Object.values(BTN)) nes.buttonUp(1, b);
 console.log('frames', frameNo);

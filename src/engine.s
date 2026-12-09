@@ -848,7 +848,13 @@ MAP_BANK    = 9
 TD_BANK     = 8
 RoomDecode:
     lda #MAP_BANK
-    jsr SwitchBank
+    bit ptr+1               ; $C000+: a room in the second map bank
+    bvc :+
+    lda ptr+1
+    eor #$40
+    sta ptr+1
+    lda #MAP_BANK + 1
+:   jsr SwitchBank
     ldx #0
     ldy #0
 @rl:
