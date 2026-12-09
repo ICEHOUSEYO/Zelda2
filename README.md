@@ -100,6 +100,6 @@ woman, the wise man and the soldier are still recognisable. Other new art is ori
    them from the side-view pages)~~, ~~elevators become stairs~~, ~~locked doors open with a key~~,
    ~~the sword breaks blocks~~, ~~keys, the candle and other items lie where the original puts
    them and stay taken~~, ~~fairies refill life~~, ~~palace enemies (Myu, Bubble, Ra, Bot, Stalfos, Iron
-   Knuckles)~~, ~~the crystal statue (palace done, refill, next level's XP)~~. Next: a proper
-   Horsehead boss, lava, then the other palaces
+   Knuckles)~~, ~~the crystal statue (palace done, refill, next level's XP)~~. ~~Horsehead (a 32x32 boss who
+   throws his mace, stays beaten)~~. Next: lava, then the other palaces
 6. Graphics and polish: top-down sprites for every character, tilesets per region, balance

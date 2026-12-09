@@ -35,10 +35,14 @@ PK_ROCK     = 0         ; projectiles (tools/enemies.py PROJ_KINDS)
 PK_FIRE     = 1
 PK_AXE      = 2
 PK_SPEAR    = 3
+PK_MACE     = 4
+PageFlag    = $C2A6     ; X = page -> A nonzero while its boss / item / door is still there
+PageClear   = $C295
 HIT_TIME    = 16        ; flash / no-repeat-hit frames after a sword hit
 DEAD_TIME   = 16
 KB_TIME     = 8
 HIDDEN      = $80       ; td_en_st of a burrower that is underground
+K_BOSS      = 9         ; a 32x32 palace boss (td_en_look = tools/enemies.py BOSSES index)
 K_ITEM      = 8         ; a dropped item (td_en_st = item id, td_npc_t = time left / 2)
 TypeDrop    = $6DF9     ; region table: bits 6-7 = drop group (0 none)
 DropCount   = $05DE     ; ,group: kills toward the next drop (the original's counters)
@@ -73,8 +77,9 @@ EnemyPlace:
     sta td_npc_face,x
     sta td_en_drop,x
     lda ObjActive,x
-    beq @next
-    jsr Classify
+    bne :+
+    jmp @next
+:   jsr Classify
     bne :+
     lda #0                  ; nothing to do with it top-down
     sta ObjActive,x
@@ -133,7 +138,17 @@ EnemyPlace:
     lda #$FF                ; resting
     sta td_npc_dir,x
     lda td_en_kind,x
-    cmp #K_BURROW
+    cmp #K_BOSS
+    bne :+
+    lda #80                 ; a boss takes the middle of his hall
+    sta td_npc_y,x
+    lda ObjX,x
+    cmp #ROOM_W_PX - 32
+    bcc @next
+    lda #ROOM_W_PX - 40
+    sta ObjX,x
+    bne @next
+:   cmp #K_BURROW
     bne @next
     lda #HIDDEN             ; burrowers start underground
     sta td_en_st,x
@@ -158,7 +173,20 @@ Classify:
     bne @hp
     lda PEnKind,y
     beq @hp
-    sta td_en_kind,x
+    cmp #K_BOSS
+    bne :+
+    txa                     ; a beaten boss stays beaten: his page's flag is clear
+    pha
+    ldx td_room
+    jsr PageFlag
+    sta tmp0
+    pla
+    tax
+    ldy ObjType,x
+    lda tmp0
+    beq @none
+    lda #K_BOSS
+:   sta td_en_kind,x
     lda PEnLook,y
     sta td_en_look,x
     lda td_en_kind,x
@@ -265,6 +293,7 @@ EnemyUpdate:
     jmp (ptr)
 
 AiTab:  .word SlimeAI, WalkerAI, ShooterAI, FlyerAI, CrawlerAI, SpiderAI, BurrowAI, ItemAI
+        .word BossAI
 
 ; Slime: sits, then hops a short way, mostly toward Link.
 SlimeAI:
@@ -376,19 +405,35 @@ Fire:
 @free:
     sty tmp4
     ldy ObjType,x
-    lda EnProj,y
-    sta tmp3
+    lda RegionIndex
+    beq :+
+    lda PEnProj,y
+    bpl :++
+:   lda EnProj,y
+:   sta tmp3
     ldy tmp4
     clc
     adc #1
     sta td_pr_k,y
     txa
     sta td_pr_src,y
-    lda ObjX,x
+    lda td_en_kind,x        ; a boss throws from his middle
+    cmp #K_BOSS
+    bne :+
+    lda #12
+    .byte $2C               ; (bit abs: skips the lda #4)
+:   lda #4
     clc
-    adc #4
+    adc ObjX,x
     sta td_pr_x,y
-    lda td_npc_y,x
+    lda td_en_kind,x
+    cmp #K_BOSS
+    bne :+
+    lda #8
+    .byte $2C
+:   lda #0
+    clc
+    adc td_npc_y,x
     sta td_pr_y,y
     lda #90
     sta td_pr_t,y
@@ -901,6 +946,8 @@ ProjTouch:
     beq @hurt
     cmp #PK_AXE + 1
     beq @hurt
+    cmp #PK_MACE + 1
+    beq @hurt
     lda td_atk              ; shield: facing the projectile, not swinging
     bne @hurt
     lda tmp4
@@ -958,6 +1005,9 @@ LinkBox:
 ; ---------------------------------------------------------------- combat
 ; Enemy X's body: bx0..bx1, by0..by1
 EnemyBox:
+    lda td_en_kind,x
+    cmp #K_BOSS
+    beq @boss
     lda ObjX,x
     clc
     adc #2
@@ -969,6 +1019,20 @@ EnemyBox:
     adc #2
     sta by0
     adc #12
+    sta by1
+    rts
+@boss:
+    lda ObjX,x
+    clc
+    adc #3
+    sta bx0
+    adc #26
+    sta bx1
+    lda td_npc_y,x
+    clc
+    adc #2
+    sta by0
+    adc #28
     sta by1
     rts
 
@@ -1018,6 +1082,9 @@ SwordCheck:
     sta ObjHP,x
     beq @kill
     bcc @kill
+    lda td_en_kind,x        ; bosses don't budge
+    cmp #K_BOSS
+    beq @r
     ; knock it back a little
     lda td_dir
     pha
@@ -1036,6 +1103,15 @@ SwordCheck:
     sta ObjHP,x
     lda #DEAD_TIME
     sta td_en_dead,x
+    lda td_en_kind,x
+    cmp #K_BOSS
+    bne :+
+    ldx td_room             ; beaten for good (Classify)
+    jsr PageClear
+    ldx td_npc_i
+    lda #DEAD_TIME * 2
+    sta td_en_dead,x
+:
     lda #4
     sta SndReq
     ldy ObjType,x
@@ -1211,7 +1287,7 @@ EnemyDraw:
     lda td_en_dead,x
     beq :+
     ldy #<LOOK_PUFF
-    lda LookTile,y
+    jsr LookTileY
     sta tmp1
     lda LookPal,y
     sta tmp2
@@ -1221,12 +1297,16 @@ EnemyDraw:
     bne :+
     jsr ItemDraw
     jmp @next
+:   cmp #K_BOSS
+    bne :+
+    jsr BossDraw
+    jmp @next
 :   cmp #K_BURROW
     bne :+
     lda td_en_st,x
     bmi @next               ; underground
 :   ldy td_en_look,x
-    lda LookTile,y
+    jsr LookTileY
     sta tmp1
     lda LookPal,y
     sta tmp2
@@ -1467,3 +1547,197 @@ ProjDraw:
     bmi :+
     jmp @l
 :   rts
+
+; ---------------------------------------------------------------- bosses
+; Y = design -> A = its first tile in this area's sprite bank (palaces have their own).
+LookTileY:
+    lda td_pal
+    cmp #1
+    beq :+
+    lda LookTile,y
+    rts
+:   lda LookTileP,y
+    rts
+
+; Horsehead: plods toward Link; now and then stops, winds up and hurls his mace at him.
+BossAI:
+    lda td_en_st,x
+    beq @walk
+    dec td_en_st,x          ; winding up
+    bne @r
+    jsr BossToward
+    sta td_npc_face,x
+    jmp Fire
+@walk:
+    dec td_npc_t,x
+    bne @move
+    lda #24
+    sta td_en_st,x
+    lda FrameCount
+    and #$1F
+    ora #$40
+    sta td_npc_t,x
+@r: rts
+@move:
+    lda FrameCount
+    and #1
+    beq @r                  ; half Link's speed
+    jsr BossToward
+    sta td_npc_dir,x
+    jsr BossStep
+    bcc @r
+    lda td_npc_dir,x        ; blocked: try the other axis
+    eor #2
+    jmp BossStep
+
+; TowardLink from the boss's middle
+BossToward:
+    lda ObjX,x
+    pha
+    clc
+    adc #8
+    sta ObjX,x
+    lda td_npc_y,x
+    pha
+    clc
+    adc #8
+    sta td_npc_y,x
+    jsr TowardLink
+    sta tmp4
+    ldx td_npc_i
+    pla
+    sta td_npc_y,x
+    pla
+    sta ObjX,x
+    lda tmp4
+    rts
+
+; One pixel in direction A for a 32x32 body. C=1 if blocked.
+BossStep:
+    tay
+    lda ObjX,x
+    clc
+    adc DirDX,y
+    cmp #ROOM_W_PX - 15
+    bcs @no
+    sta tmp2
+    lda td_npc_y,x
+    clc
+    adc DirDY,y
+    cmp #ROOM_H_PX - 15
+    bcs @no
+    sta tmp3
+    tay
+    lda tmp2
+    jsr HitboxAt
+    bcs @no
+    ldy tmp3
+    lda tmp2
+    clc
+    adc #16
+    jsr HitboxAt
+    bcs @no
+    lda tmp3
+    clc
+    adc #16
+    tay
+    lda tmp2
+    jsr HitboxAt
+    bcs @no
+    lda tmp3
+    clc
+    adc #16
+    tay
+    lda tmp2
+    clc
+    adc #16
+    jsr HitboxAt
+    bcs @no
+    ldx td_npc_i
+    lda tmp2
+    sta ObjX,x
+    lda tmp3
+    sta td_npc_y,x
+    clc
+    rts
+@no:
+    ldx td_npc_i
+    sec
+    rts
+
+; X = slot: eight 8x16 sprites; the right half mirrors the left. Frame 1 while winding up
+; and every other 16 frames while walking.
+BossDraw:
+    ldy td_en_look,x
+    lda BossTile,y
+    sta tmp1
+    lda BossPal,y
+    sta tmp2
+    lda td_en_hit,x         ; flash while hurt
+    and #2
+    beq :+
+    lda tmp2
+    eor #1
+    sta tmp2
+:   lda td_en_st,x
+    bne @f1
+    lda FrameCount
+    and #16
+    beq @f0
+@f1:
+    lda tmp1
+    clc
+    adc #8
+    sta tmp1
+@f0:
+    lda tmp2
+    ora #$40
+    sta bx0                 ; mirrored half
+    lda td_npc_y,x
+    clc
+    adc #PF_Y - 1
+    sta tmp0
+    lda ObjX,x
+    sta tmp4
+    jsr @row
+    lda tmp0
+    clc
+    adc #16
+    sta tmp0
+    lda tmp1
+    clc
+    adc #4
+    sta tmp1
+    jsr @row
+    ldx td_npc_i
+    rts
+@row:
+    lda tmp1
+    ldy tmp4
+    ldx tmp2
+    jsr PutSprite
+    lda tmp4
+    clc
+    adc #8
+    tay
+    lda tmp1
+    clc
+    adc #2
+    ldx tmp2
+    jsr PutSprite
+    lda tmp4
+    clc
+    adc #16
+    tay
+    lda tmp1
+    clc
+    adc #2
+    ldx bx0
+    jsr PutSprite
+    lda tmp4
+    clc
+    adc #24
+    tay
+    lda tmp1
+    ldx bx0
+    jmp PutSprite

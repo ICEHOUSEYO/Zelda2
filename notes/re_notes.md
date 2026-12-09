@@ -171,3 +171,7 @@ Font in BG tiles `$D0-$FF`: digits `$D0`, letters `A=$DA`, blank `$F4`. The town
   the crystal descends to y $62; $070C/$070D = $FF (refill); XP gain $0755/56 = next level
   ($0770/71) - XP ($0775/76); its list entry ($D6),($BC,x)+1 = $D5 (page 3, type $15 = placed);
   $C295 clears page 3's flag.
+- Page flags start as $FF (all present). Region 3's table is at $0680 (CF30 = 3): byte area/2,
+  odd areas in the low nibble. Clearing the boss's page flag keeps him beaten (top-down only).
+- Enemy-list byte 1 bit 7 = spawned: set when spawned, cleared on area load ($C542) and when an
+  object of a type with $6E41 bit 6 leaves ($DD34), so it can spawn again.

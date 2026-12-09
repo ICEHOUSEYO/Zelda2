@@ -905,14 +905,115 @@ TREASURE = """
 ........
 ........
 """
+# ---------------------------------------------------------------- bosses
+# 32x32, facing Link: the left half (16x32) is drawn, the right half is its mirror image.
+# Two frames (walking).
+HORSEHEAD_A = """
+...........1....
+..........131...
+..........1321..
+..........122111
+..........122223
+.........1222223
+........11222223
+........13122223
+.........1222223
+..........122223
+..........122223
+..........122223
+..........123333
+.........1233333
+.........1231133
+..........133333
+..111111.1333333
+.133333311322222
+1332222231322222
+1322222231222222
+1222222211222333
+.11222211.122333
+..1222211.111111
+..13331..1322222
+..13331..1222222
+...111...1222211
+........12221...
+........12221...
+........12221...
+.......122221...
+.......133331...
+.......111111...
+"""
+HORSEHEAD_B = """
+...........1....
+..........131...
+..........1321..
+..........122111
+..........122223
+.........1222223
+........11222223
+........13122223
+.........1222223
+..........122223
+..........122223
+..........122223
+..........123333
+.........1233333
+.........1231133
+..........133333
+..111111.1333333
+.133333311322222
+1332222231322222
+1322222231222222
+1222222211222333
+.1222221.1122333
+.1333331..111111
+.1333331.1322222
+..11111..1222222
+.........1222211
+.......12221....
+.......12221....
+......122221....
+......133331....
+......111111....
+................
+"""
+
+BOSSES = [
+    ('horsehead', 'red', [HORSEHEAD_A, HORSEHEAD_B]),
+]
+
+MACE = """
+........
+........
+...1....
+.1.31.1.
+..1331..
+.133321.
+13333221
+.132221.
+..1221..
+.1.11.1.
+...1....
+........
+........
+........
+........
+........
+"""
+
+# Which designs each sprite bank holds (both hold every projectile and item).
+PALACE_SET = ['slime', 'slime_b', 'goblin', 'knight', 'knight_r', 'stalfos', 'skull', 'ra', 'myu',
+              'puff']
+
+
 PROJECTILES = [('rock', ROCK), ('fire', FIRE), ('axe0', AXE0), ('axe1', AXE1), ('spear_v', SPEAR_V),
                ('jar', JAR), ('bag', BAG), ('key', KEY), ('candle', CANDLE), ('fairy', FAIRY),
-               ('treasure', TREASURE), ('crystal', CRYSTAL)]
-PROJ_KINDS = {'rock': 0, 'fire': 1, 'axe': 2, 'spear': 3}
+               ('treasure', TREASURE), ('crystal', CRYSTAL), ('mace', MACE)]
+PROJ_KINDS = {'rock': 0, 'fire': 1, 'axe': 2, 'spear': 3, 'mace': 4}
 
 # behaviours (src/enemy.s)
+
 KINDS = {'none': 0, 'slime': 1, 'walker': 2, 'shooter': 3, 'flyer': 4, 'crawler': 5,
-         'spider': 6, 'burrow': 7}
+         'spider': 6, 'burrow': 7, 'boss': 9}
 
 # West Hyrule enemy types (region 0, world 0) as surveyed in the original's encounter areas:
 # type: (behaviour, design, projectile)
@@ -951,7 +1052,7 @@ PALACE_TYPES = {
     0x18: ('walker', 'knight', None),
     0x1E: ('walker', 'knight_r', None),
     0x1F: ('walker', 'stalfos', None),
-    0x21: ('walker', 'knight_r', None),
+    0x21: ('boss', 'horsehead', 'mace'),
 }
 
 
@@ -973,13 +1074,22 @@ def check():
     assert len(g) == 16 and all(len(r) == 16 for r in g)
 
 
-def tiles(base):
-    """-> (dict tile -> 16x8.. grid columns), design base tiles, projectile tiles.
-    A 16x16 frame takes 4 tiles: left column (top, bottom), right column (top, bottom)."""
+def bank_designs(bank):
+    names = [d[0] for d in DESIGNS]
+    if bank == 'palace':
+        return PALACE_SET
+    return [n for n in names if n not in PALACE_SET or n in ('slime', 'goblin', 'knight',
+                                                               'knight_r', 'puff')]
+
+
+def tiles(base, bank='field'):
+    """-> (dict tile -> grid), design base tiles (by DESIGNS index, 0 if not in this bank),
+    projectile tiles, end, boss base tiles. Projectiles and items come first so they sit
+    at the same tiles in every bank. A 16x16 frame takes 4 tiles: left column (top,
+    bottom), right column (top, bottom). A boss frame (left half, 16x32) takes 8."""
     check()
     out = {}
     t = base
-    dbase = []
 
     def put16(g):
         nonlocal t
@@ -988,15 +1098,6 @@ def tiles(base):
             out[t + 1] = [r[x:x + 8] for r in g[8:16]]
             t += 2
 
-    seen = {}
-    for name, _, fr in DESIGNS:
-        if id(fr) in seen:              # a palette swap shares its tiles
-            dbase.append(seen[id(fr)])
-            continue
-        seen[id(fr)] = t
-        dbase.append(t)
-        for f in fr:
-            put16(grid(f))
     pbase = {}
     for name, art in PROJECTILES:
         pbase[name] = t
@@ -1006,18 +1107,49 @@ def tiles(base):
         t += 2
     pbase['spear_h'] = t
     put16(grid(SPEAR_H))
-    return out, dbase, pbase, t
+    want = bank_designs(bank)
+    dbase = []
+    seen = {}
+    for name, _, fr in DESIGNS:
+        if name not in want:
+            dbase.append(0)
+            continue
+        if id(fr) in seen:              # a palette swap shares its tiles
+            dbase.append(seen[id(fr)])
+            continue
+        seen[id(fr)] = t
+        dbase.append(t)
+        for f in fr:
+            put16(grid(f))
+    bbase = []
+    for name, _, fr in BOSSES:
+        if bank != 'palace':
+            bbase.append(0)
+            continue
+        bbase.append(t)
+        for f in fr:
+            g = grid(f)
+            put16(g[0:16])
+            put16(g[16:32])
+    return out, dbase, pbase, t, bbase
 
 
 def write_inc(lines, base):
-    _, dbase, pbase, end = tiles(base)
+    _, dbase, pbase, end, _ = tiles(base, 'field')
+    _, dbase_p, pbase_p, end_p, bbase = tiles(base, 'palace')
+    assert pbase == pbase_p
+    assert end <= 256 and end_p <= 256, (end, end_p)
     dname = [d[0] for d in DESIGNS]
+    bname = [b[0] for b in BOSSES]
+
+    def look_of(k, d):
+        return bname.index(d) if k == 'boss' else dname.index(d)
     kind = [0] * NTYPES
     look = [0] * NTYPES
     proj = [0] * NTYPES
     for ty, (k, d, p) in TYPES.items():
         kind[ty] = KINDS[k]
-        look[ty] = dname.index(d)
+        look[ty] = look_of(k, d)
         proj[ty] = PROJ_KINDS[p] if p else 0
     lines.append('; enemies (tools/enemies.py): type -> behaviour, design, projectile')
     lines.append('EN_TYPES = %d' % NTYPES)
@@ -1029,25 +1161,30 @@ def write_inc(lines, base):
     proj = [0] * NTYPES
     for ty, (k, d, p) in PALACE_TYPES.items():
         kind[ty] = KINDS[k]
-        look[ty] = dname.index(d)
+        look[ty] = look_of(k, d)
+        if k != 'boss':
+            assert d in PALACE_SET, d
         proj[ty] = PROJ_KINDS[p] if p else 0
     lines.append('PEnKind: .byte ' + ','.join('%d' % v for v in kind))
     lines.append('PEnLook: .byte ' + ','.join('%d' % v for v in look))
     lines.append('PEnProj: .byte ' + ','.join('%d' % v for v in proj))
     lines.append('LookTile: .byte ' + ','.join('%d' % v for v in dbase))
+    lines.append('LookTileP: .byte ' + ','.join('%d' % v for v in dbase_p))
+    lines.append('BossTile: .byte ' + ','.join('%d' % v for v in bbase))
+    lines.append('BossPal: .byte ' + ','.join('%d' % PAL[p] for _, p, _ in BOSSES))
     lines.append('LookPal: .byte ' + ','.join('%d' % PAL[p] for _, p, _ in DESIGNS))
     lines.append('LookFrames: .byte ' + ','.join('%d' % len(f) for _, _, f in DESIGNS))
     lines.append('LOOK_PUFF = %d' % dname.index('puff'))
     lines.append('LOOK_SLIME = %d' % dname.index('slime'))
     lines.append('LOOK_GOBLIN = %d' % dname.index('goblin'))
-    lines.append('ProjTile: .byte %d,%d,%d,%d' % (pbase['rock'], pbase['fire'], pbase['axe0'], pbase['spear_v']))
+    lines.append('ProjTile: .byte %d,%d,%d,%d,%d' % (pbase['rock'], pbase['fire'], pbase['axe0'], pbase['spear_v'],
+                                                     pbase['mace']))
     lines.append('PROJ_AXE1 = %d' % pbase['axe1'])
     lines.append('ITEM_JAR = %d' % pbase['jar'])
     lines.append('ITEM_BAG = %d' % pbase['bag'])
     for k in ('key', 'candle', 'fairy', 'treasure', 'crystal'):
         lines.append('ITEM_%s = %d' % (k.upper(), pbase[k]))
     lines.append('PROJ_SPEAR_H = %d' % pbase['spear_h'])
-    assert end <= 256, end
 
 
 def preview(path):

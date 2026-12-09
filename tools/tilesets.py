@@ -569,12 +569,14 @@ def chr_banks(rom_path):
     ts = build(rom_path)
     # fields and palaces have no townspeople: their sprite bank holds the enemies there
     import enemies
-    en = bytearray(spr)
-    tl, _, _, end = enemies.tiles(gfx.PEOPLE_TILE)
-    en[gfx.PEOPLE_TILE * 16:end * 16] = bytes((end - gfx.PEOPLE_TILE) * 16)
-    for t, g in tl.items():
-        en[t * 16:(t + 1) * 16] = gfx.tile_bytes(g, 0, 0)
-    sprs = {'town': spr, 'field': bytes(en), 'palace': bytes(en)}
+    sprs = {'town': spr}
+    for bank in ('field', 'palace'):
+        en = bytearray(spr)
+        tl, _, _, end, _ = enemies.tiles(gfx.PEOPLE_TILE, bank)
+        en[gfx.PEOPLE_TILE * 16:end * 16] = bytes((end - gfx.PEOPLE_TILE) * 16)
+        for t, g in tl.items():
+            en[t * 16:(t + 1) * 16] = gfx.tile_bytes(g, 0, 0)
+        sprs[bank] = bytes(en)
     return b''.join(sprs[name] + ts[name][0] for name in ('town', 'field', 'palace'))
 
 
