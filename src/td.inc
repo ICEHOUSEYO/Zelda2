@@ -113,7 +113,7 @@ ORIG_SPAWN  = $D62F     ; spawn object for page $00, column $01 into slot $10 (n
 .global FigureDesign, DesignTile, DesignPal, FIGURES
 .global EnKind, EnLook, EnProj, PEnKind, PEnLook, PEnProj, LookTileP, QEnKind, QEnLook, QEnProj, LookTileQ, GEnKind, GEnLook, GEnProj, LookTileG, BossTile, BossPal, BossProj, BossMove, BOSS_HELMETHEAD, LOOK_KNIGHT, LookTile, LookPal, LookFrames, ProjTile
 .global EN_TYPES, LOOK_PUFF, LOOK_SLIME, LOOK_GOBLIN, PROJ_AXE1, PROJ_SPEAR_H, ITEM_JAR, ITEM_BAG
-.global EnemyPlace, EnemyUpdate, EnemyDraw, HitboxAt, LinkHurtStep, KbMove
+.global EnemyPlace, EnemyUpdate, EnemyDraw, HitboxAt, LinkHurtStep, LavaCheck, KbMove
 .global CaptureItems, PalaceRoom, PlaceItems, ItemTaken, PalaceStep, SwordBlocks
 .global StairsArrive, EdgeRow, SetMeta, TileAt, ExitArea, CrystalFind, CrystalDraw
 .global ITEM_KEY, ITEM_CRYSTAL, ITEM_CANDLE, ITEM_FAIRY, ITEM_TREASURE

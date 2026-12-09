@@ -1266,9 +1266,64 @@ TouchCheck:
     sta td_kb
 @r: rts
 
+; Every play frame: lava (MtSolid bit $40) burns Link when he is up against it, facing it,
+; and throws him back the way he came.
+LIFE        = $0774
+LinkDead    = $0494
+LifeLevel   = $0779
+LavaCheck:
+    lda Invincible
+    ora td_kb
+    ora td_hop
+    bne @r
+    lda #$40
+    sta td_cmask
+    ldy td_dir
+    lda td_px
+    clc
+    adc LavaDx,y
+    pha
+    lda td_py
+    clc
+    adc LavaDy,y
+    tay
+    pla
+    jsr HitboxAt
+    lda #1
+    sta td_cmask
+    bcc @r
+    ldy LifeLevel
+    lda LavaDmg,y
+    ldy $070F               ; the shield spell halves it
+    beq :+
+    lsr a
+:   sta tmp0
+    lda LIFE
+    sec
+    sbc tmp0
+    bcs :+
+    inc LinkDead            ; burnt to death
+    lda #0
+:   sta LIFE
+    lda $074F               ; redraw the life meter
+    ora #$40
+    sta $074F
+    lda #$20
+    sta Invincible
+    lda #1                  ; the original's hurt sound
+    sta $E9
+    lda td_dir
+    eor #1
+    sta td_kbdir
+    lda #KB_TIME
+    sta td_kb
+@r: rts
+LavaDx: .byte 0, 0, <-2, 2
+LavaDy: .byte 2, <-2, 0, 0
+LavaDmg: .byte 16, 14, 12, 10, 9, 8, 7, 6
+
 ; Every play frame after the enemies moved: Link's knockback and the game-over check (port of
 ; $D3CC: life ran out and the hit's invincibility has worn off). C=1: stop this frame.
-LinkDead    = $0494
 LinkHurtStep:
     lda LinkDead
     beq @alive

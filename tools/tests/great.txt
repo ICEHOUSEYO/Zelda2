@@ -301,3 +301,56 @@ shot e1
 1500
 peek 76c
 shot e2
+
+# lava burns: area $03 page 1, walk down into it
+load p5
+poke 6c0 ff
+poke 6c1 ff
+poke 6c2 ff
+poke 6c3 ff
+poke 6c4 ff
+poke 6c5 ff
+poke 6c6 ff
+poke 6c7 ff
+poke 6c8 ff
+poke 6c9 ff
+poke 6ca ff
+poke 6cb ff
+poke 6cc ff
+poke 6cd ff
+poke 6ce ff
+poke 6cf ff
+poke 6d0 ff
+poke 6d1 ff
+poke 6d2 ff
+poke 6d3 ff
+poke 6d4 ff
+poke 6d5 ff
+poke 6d6 ff
+poke 6d7 ff
+poke 6d8 ff
+poke 6d9 ff
+poke 6da ff
+poke 6db ff
+poke 6dc ff
+poke 6dd ff
+poke 6de ff
+poke 6df ff
+poke 561 3
+poke 3b 0
+poke 736 7
+poke 73d 0
+120
+poke 72a 1
+poke 7a0c 0
+poke 774 ff
+30
+poke 774 80
+poke 7a00 60
+poke 7a01 80
+peek 774 7a01
+40 DOWN
+peek 774 7a01 7aed
+shot lava
+60 DOWN
+peek 774 7a01

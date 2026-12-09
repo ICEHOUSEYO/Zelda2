@@ -430,7 +430,7 @@ FIELD = [
     ('swamp', ',', 7, 0),
     ('grave', '+', 8, 3),
     ('road', '=', 9, 0),
-    ('lava', 'L', 10, 3),
+    ('lava', 'L', 10, 3 | 0x40),   # $40: burns Link
     ('mountain', 'M', 11, 3),
     ('water', '~', 12, 1),
     ('boulder', 'O', 14, 3),
@@ -440,7 +440,7 @@ FIELD = [
 
 # palace: original palace tiles (bank 9): 64/65 bricks, 68/69 dark bricks, ba-bd breakable
 # block, 34-37 locked door, a5/a6 column, 8e-91 capital, 84-87 drapes. MtSolid bits: 1 walk,
-# 2 hop, 4 breakable (sword), 8 locked door (key), $10 stairs down, $20 stairs up.
+# 2 hop, $40 burns (lava), 4 breakable (sword), 8 locked door (key), $10 stairs down, $20 stairs up.
 PALACE = [
     ('wall', '#', [0x64, 0x65, 0x65, 0x64], 1, 3),
     ('floor', '.', [0x68, 0x69, 0x69, 0x68], 1, 0),
@@ -450,7 +450,7 @@ PALACE = [
     ('statue', 'S', [0x8E, 0x90, 0x8F, 0x91], 1, 3),
     ('drapes', 'w', [0x84, 0x86, 0x85, 0x87], 3, 3),
     ('rug', 'c', 'rug', 2, 0),
-    ('lava', 'L', 'lava', 2, 3),
+    ('lava', 'L', 'lava', 2, 3 | 0x40),
     ('down', 'v', 'stairs_down', 1, 0x10),
     ('up', '^', 'stairs_up', 1, 0x20),
     ('paving', ',', 'paving', 3, 0),

@@ -202,7 +202,8 @@ TD_Frame:
     jsr LinkHurtStep        ; knockback, invincibility, game over
     bcc :+
     rts
-:   lda td_kb
+:   jsr LavaCheck
+    lda td_kb
     beq :+
     jmp DrawAll
 :   lda td_hop
