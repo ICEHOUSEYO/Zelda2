@@ -37,6 +37,7 @@ const jsrLog = new Set();
 const ring = new Array(20000).fill(0); let ringI = 0;
 let trapAddr = -1, trapVal = -1, trapped = false;
 function onOp(pc) {
+  if (pc < 0x6000 && process.env.LOWPC && !globalThis.lowSeen) { globalThis.lowSeen = 1; const o = []; for (let k = 60; k >= 1; k--) { const e = ring[(ringI - k + ring.length) % ring.length]; o.push(((e >> 16) & 15).toString(16) + ':' + (e & 0xffff).toString(16)); } fs.writeSync(2, 'LOWPC ' + pc.toString(16) + ' sp ' + nes.cpu.REG_SP.toString(16) + ' after ' + o.join(' ') + '\n'); }
   ring[ringI] = pc | ((pc < 0xc000 ? bankAt8000 : bankAtC000) << 16); ringI = (ringI + 1) % ring.length;
   if (!cdlOn || pc < 0x8000) return;
   const off = pc < 0xc000 ? bankAt8000 * 0x4000 + (pc - 0x8000) : bankAtC000 * 0x4000 + (pc - 0xc000);
@@ -100,7 +101,7 @@ for (let raw of lines) {
   if (cmd === 'ram') { ram(args[0]); continue; }
   if (cmd === 'wram') { const b = Buffer.alloc(0x2000); for (let i = 0; i < 0x2000; i++) b[i] = nes.cpu.mem[0x6000 + i]; fs.writeFileSync(path.join(outDir, args[0] + '.wram'), b); continue; }
   if (cmd === 'save') { states[args[0]] = JSON.stringify(nes.toJSON()); continue; }
-  if (cmd === 'load') { nes.fromJSON(JSON.parse(states[args[0]])); continue; }
+  if (cmd === 'load') { nes.fromJSON(JSON.parse(states[args[0]])); nes.cpu.onOp = onOp; nes.cpu.onWrite = onWriteFn; continue; }
   if (cmd === 'watch') { watch = args.map(a => parseInt(a, 16)); last = watch.map(() => -1); continue; }
   if (cmd === 'vram') { const b = Buffer.alloc(0x4000); for (let i = 0; i < 0x4000; i++) b[i] = nes.ppu.vramMem[nes.ppu.vramMirrorTable[i]]; fs.writeFileSync(path.join(outDir, args[0] + '.vram'), b); continue; }
   if (cmd === 'trap') { trapAddr = parseInt(args[0], 16); trapVal = args[1] === 'nz' ? -2 : (args[1] ? parseInt(args[1], 16) : -1); trapped = false; continue; }
@@ -109,7 +110,7 @@ for (let raw of lines) {
     for (const b of Object.values(BTN)) nes.buttonUp(1, b);
     for (const bn of args.slice(3)) nes.buttonDown(1, BTN[bn]);
     let k = 0;
-    while (nes.cpu.mem[a] !== v && k < mx) { try { nes.frame(); } catch (e) { dumpRing(0, 0); console.log("mmc1 area", nes.mmap.prgSwitchingArea, "size", nes.mmap.prgSwitchingSize, "c000bank", bankAtC000, "8000bank", bankAt8000, "sp", nes.cpu.REG_SP.toString(16)); throw e; } frameNo++; k++; if (watch.length) doWatch(); }
+    while (nes.cpu.mem[a] !== v && k < mx) { try { nes.frame(); } catch (e) { dumpRing(0, 0); fs.writeSync(2, JSON.stringify(["mmc1 area", nes.mmap.prgSwitchingArea, "size", nes.mmap.prgSwitchingSize, "c000bank", bankAtC000, "8000bank", bankAt8000, "sp", nes.cpu.REG_SP.toString(16), "I", nes.cpu.F_INTERRUPT, "irqFlags", nes.cpu.irqFlags, "nmi", nes.cpu.needNmi, nes.cpu.prevNeedNmi, nes.cpu.forcedNmi]) + "\n"); throw e; } frameNo++; k++; if (watch.length) doWatch(); }
     if (k >= mx) console.log('until timeout', args.join(' '));
     continue;
   }
@@ -126,12 +127,13 @@ for (let raw of lines) {
   if (cmd === 'ppu') { console.log('mirroring', nes.ppu.currentMirroring, 'mapper', nes.mmap.mirroring); continue; }
   if (cmd === 'ringdump') { dumpRing(0, 0); continue; }
   if (cmd === 'cdl') { cdlOn = args[0] === 'on'; continue; }
+  if (cmd === 'copy') { nes.cpu.mem[parseInt(args[1], 16)] = nes.cpu.mem[parseInt(args[0], 16)]; continue; } // copy SRC DST
   if (cmd === 'poke') { nes.cpu.mem[parseInt(args[0], 16)] = parseInt(args[1], 16); continue; }
   if (cmd === 'peek') { console.log(args.map(a => a + '=' + nes.cpu.mem[parseInt(a, 16)].toString(16).padStart(2, '0')).join(' ')); continue; }
   const n = parseInt(cmd, 10);
   for (const b of Object.values(BTN)) nes.buttonUp(1, b);
   for (const a of args) nes.buttonDown(1, BTN[a]);
-  for (let i = 0; i < n; i++) { try { nes.frame(); } catch (e) { dumpRing(0, 0); console.log("mmc1 area", nes.mmap.prgSwitchingArea, "size", nes.mmap.prgSwitchingSize, "c000bank", bankAtC000, "8000bank", bankAt8000, "sp", nes.cpu.REG_SP.toString(16)); throw e; } frameNo++; if (watch.length) doWatch(); }
+  for (let i = 0; i < n; i++) { try { nes.frame(); } catch (e) { dumpRing(0, 0); fs.writeSync(2, JSON.stringify(["mmc1 area", nes.mmap.prgSwitchingArea, "size", nes.mmap.prgSwitchingSize, "c000bank", bankAtC000, "8000bank", bankAt8000, "sp", nes.cpu.REG_SP.toString(16), "I", nes.cpu.F_INTERRUPT, "irqFlags", nes.cpu.irqFlags, "nmi", nes.cpu.needNmi, nes.cpu.prevNeedNmi, nes.cpu.forcedNmi]) + "\n"); throw e; } frameNo++; if (watch.length) doWatch(); }
 }
 for (const b of Object.values(BTN)) nes.buttonUp(1, b);
 console.log('frames', frameNo);

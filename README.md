@@ -92,7 +92,8 @@ woman, the wise man and the soldier are still recognisable. Other new art is ori
    interiors~~, ~~smooth scrolling between rooms~~, ~~spells from the wise men~~, ~~HUD updates~~
    ~~the other towns' rooms (tools/town_import.py drafts them from the side-view pages: each
    building becomes a house in the same place, with the original's wall material and doors)~~
-   (left for later: healing-lady houses tested end to end)
+   ~~a townsperson who leads Link indoors opens her door for him~~ (the healers' refill inside
+   is the original's code, not yet watched end to end)
 4. ~~Enemies and battles~~: ~~encounter arenas spawn their enemies~~, ~~sword damage,
    contact damage and XP with the original numbers~~, ~~knockback and invincibility~~,
    ~~game over~~, ~~a behaviour and new art for every west Hyrule enemy type~~, ~~thrown rocks,

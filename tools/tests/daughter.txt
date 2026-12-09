@@ -1,0 +1,29 @@
+# Rauru: the wise man's daughter leads Link to his door; it opens and Link follows her in (area $30).
+20 RIGHT
+until 736 b
+until 561 1 3000 LEFT
+until 736 b
+4
+until 7a05 2 900 LEFT
+80
+peek 7a05 a1 b6 4e 7a20 af 5bd
+poke 774 10
+copy 4e 7a00
+copy 7a20 7a01
+4 B
+60
+shot h0
+4 B
+60
+4 B
+60
+4 B
+until 7af1 30 900
+peek 4e 7a20 7af1
+poke 7a00 30
+poke 7a01 40
+until 561 1c 120 UP
+peek 561 7a05 774 70d 70c
+200
+peek 561 774 70d
+shot inside

@@ -379,6 +379,11 @@ NpcTryTalk:
     bcs @next
     lda ObjBusy,x
     bne @next
+    lda ObjType,x           ; only townspeople: the original's dialogue handlers (bank 3
+    cmp #$0A                ; $B44E) cover types $0A-$22, anything else would crash it
+    bcc @next
+    cmp #$23
+    bcs @next
     stx TalkSlot
     lda #2
     sta DialogState
