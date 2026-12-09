@@ -593,7 +593,44 @@ SPEAR_H = """
 ................
 ................
 """
-PROJECTILES = [('rock', ROCK), ('fire', FIRE), ('axe0', AXE0), ('axe1', AXE1), ('spear_v', SPEAR_V)]
+JAR = """
+........
+........
+........
+..1111..
+..1331..
+...11...
+..1221..
+.123221.
+.122221.
+12222221
+12222221
+12222221
+.122221.
+..1111..
+........
+........
+"""
+BAG = """
+........
+........
+.1....1.
+.11..11.
+..1111..
+...11...
+..1331..
+.133331.
+13311331
+13133131
+13131331
+13313131
+.133331.
+..1111..
+........
+........
+"""
+PROJECTILES = [('rock', ROCK), ('fire', FIRE), ('axe0', AXE0), ('axe1', AXE1), ('spear_v', SPEAR_V),
+               ('jar', JAR), ('bag', BAG)]
 PROJ_KINDS = {'rock': 0, 'fire': 1, 'axe': 2, 'spear': 3}
 
 # behaviours (src/enemy.s)
@@ -699,6 +736,8 @@ def write_inc(lines, base):
     lines.append('LOOK_GOBLIN = %d' % dname.index('goblin'))
     lines.append('ProjTile: .byte %d,%d,%d,%d' % (pbase['rock'], pbase['fire'], pbase['axe0'], pbase['spear_v']))
     lines.append('PROJ_AXE1 = %d' % pbase['axe1'])
+    lines.append('ITEM_JAR = %d' % pbase['jar'])
+    lines.append('ITEM_BAG = %d' % pbase['bag'])
     lines.append('PROJ_SPEAR_H = %d' % pbase['spear_h'])
     assert end <= 256, end
 

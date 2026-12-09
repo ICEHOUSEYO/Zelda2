@@ -39,6 +39,13 @@ HIT_TIME    = 16        ; flash / no-repeat-hit frames after a sword hit
 DEAD_TIME   = 16
 KB_TIME     = 8
 HIDDEN      = $80       ; td_en_st of a burrower that is underground
+K_ITEM      = 8         ; a dropped item (td_en_st = item id, td_npc_t = time left / 2)
+TypeDrop    = $6DF9     ; region table: bits 6-7 = drop group (0 none)
+DropCount   = $05DE     ; ,group: kills toward the next drop (the original's counters)
+DropItems   = $E870     ; 8 items for groups 1 and 3, 8 for group 2 (bit 7 set)
+IT_BAG50    = $0A       ; item ids: $0A-$0D P-bags, $10 blue jar, $11 red jar
+IT_BLUE     = $10
+IT_RED      = $11
 
 ; box scratch (zero page, free while the engine runs)
 bx0 = $09
@@ -64,6 +71,7 @@ EnemyPlace:
     sta td_en_dead,x
     sta td_en_st,x
     sta td_npc_face,x
+    sta td_en_drop,x
     lda ObjActive,x
     beq @next
     jsr Classify
@@ -184,9 +192,19 @@ EnemyUpdate:
     beq :+
     dec td_en_dead,x
     bne @next
-    lda #0                  ; puff finished
+    lda td_en_drop,x        ; puff finished: leave its item, or go
+    bne @item
     sta ObjActive,x
     beq @next
+@item:
+    sta td_en_st,x
+    lda #0
+    sta td_en_drop,x
+    lda #K_ITEM
+    sta td_en_kind,x
+    lda #200                ; about 7 seconds
+    sta td_npc_t,x
+    bne @next
 :   lda td_en_hit,x
     beq :+
     dec td_en_hit,x
@@ -199,6 +217,9 @@ EnemyUpdate:
     sta ptr + 1
     jsr @call
     ldx td_npc_i
+    lda td_en_kind,x
+    cmp #K_ITEM
+    beq @next
     lda td_en_st,x          ; underground: can't hit or be hit
     bpl @hits
     lda td_en_kind,x
@@ -218,7 +239,7 @@ EnemyUpdate:
 @call:
     jmp (ptr)
 
-AiTab:  .word SlimeAI, WalkerAI, ShooterAI, FlyerAI, CrawlerAI, SpiderAI, BurrowAI
+AiTab:  .word SlimeAI, WalkerAI, ShooterAI, FlyerAI, CrawlerAI, SpiderAI, BurrowAI, ItemAI
 
 ; Slime: sits, then hops a short way, mostly toward Link.
 SlimeAI:
@@ -604,6 +625,57 @@ BurrowAI:
     jsr Step
 @r: rts
 
+; A dropped item: Link picks it up by touching it; it blinks out after a while.
+ItemAI:
+    lda FrameCount
+    and #1
+    bne :+
+    dec td_npc_t,x
+    bne :+
+    lda #0
+    sta ObjActive,x
+    rts
+:   jsr EnemyBox
+    jsr LinkBox
+    jsr Overlap
+    bcc @r
+    ldx td_npc_i
+    lda #0
+    sta ObjActive,x
+    lda td_en_st,x
+    cmp #IT_BLUE
+    beq @blue
+    cmp #IT_RED
+    beq @red
+    sec                     ; P-bag: $0A-$0D = 50, 100, 200, 500 XP
+    sbc #IT_BAG50
+    cmp #4
+    bcs @r
+    tay
+    lda BagXpLo,y
+    clc
+    adc XpGainLo
+    sta XpGainLo
+    lda BagXpHi,y
+    adc XpGainHi
+    sta XpGainHi
+    rts
+@blue:
+    lda MagicRefill         ; one container's worth (16 refill steps of 2)
+    clc
+    adc #16
+    bcc :+
+    lda #$FF
+:   sta MagicRefill
+    rts
+@red:
+    lda #$FF                ; all of it
+    sta MagicRefill
+@r: rts
+MagicRefill = $070C
+BagXpLo: .byte <50, <100, <200, <500
+BagXpHi: .byte >50, >100, >200, >500
+
 ; X = slot -> A = direction (0 down, 1 up, 2 left, 3 right) toward Link, longer axis first
 TowardLink:
     lda td_px
@@ -900,6 +972,36 @@ SwordCheck:
     lda XpHiTab,y
     adc XpGainHi
     sta XpGainHi
+    ; every 6th kill in a drop group leaves an item (as the original's $E88A)
+    ldx td_npc_i
+    ldy ObjType,x
+    lda TypeDrop,y
+    and #$C0
+    beq @r2
+    asl a
+    rol a
+    rol a                   ; group 1-3
+    tax
+    inc DropCount,x
+    lda DropCount,x
+    cmp #6
+    bne @r2
+    lda #0
+    sta DropCount,x
+    txa
+    tay
+    ldx td_npc_i
+    lda FrameCount
+    eor ObjX,x
+    and #7
+    cpy #2
+    bne :+
+    ora #8
+:   tay
+    lda DropItems,y
+    and #$7F
+    sta td_en_drop,x
+@r2:
     rts
 
 SndReq = $EF
@@ -1038,7 +1140,11 @@ EnemyDraw:
     sta tmp2
     jmp @put
 :   lda td_en_kind,x
-    cmp #K_BURROW
+    cmp #K_ITEM
+    bne :+
+    jsr ItemDraw
+    jmp @next
+:   cmp #K_BURROW
     bne :+
     lda td_en_st,x
     bmi @next               ; underground
@@ -1105,6 +1211,37 @@ EnemyDraw:
     bmi :+
     jmp @l
 :   rts
+
+; X = slot: a dropped item, one 8x16 sprite in the middle of the slot's 16x16 square.
+; Blinks in its last two seconds.
+ItemDraw:
+    lda td_npc_t,x
+    cmp #60
+    bcs :+
+    lda FrameCount
+    and #4
+    bne @r
+:   lda td_en_st,x
+    ldy #<ITEM_JAR
+    ldx #3                  ; blue jar
+    cmp #IT_BLUE
+    beq @put
+    ldx #2                  ; red jar
+    cmp #IT_RED
+    beq @put
+    ldy #<ITEM_BAG          ; P-bag
+@put:
+    stx tmp2
+    sty tmp1
+    ldx td_npc_i
+    lda ObjX,x
+    clc
+    adc #4
+    tay
+    lda tmp1
+    ldx tmp2
+    jmp PutSprite
+@r: rts
 
 ; X = slot, two-frame design -> A = 0 or 8 (frame offset)
 Frame2:

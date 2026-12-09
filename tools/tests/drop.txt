@@ -1,0 +1,54 @@
+240
+60 START
+30
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+30
+8 A
+8
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+40
+8 START
+until 736 b
+until 736 b
+200 RIGHT
+200 RIGHT
+until 736 6 3000 RIGHT
+until 736 b 600
+4
+save arena
+# every 6th kill in a drop group leaves an item; Link picks it up by touching it
+poke 5df 5
+poke 5e0 5
+poke 5e1 5
+2 LEFT
+poke 4e cc
+poke 7a20 58
+poke 7a2c 60
+poke 7a26 ff
+3 B
+14
+poke 4e cc
+poke 7a20 58
+poke 7a2c 60
+poke 7a26 ff
+3 B
+24
+peek b6 7fc0 7fcc a1 5df 5e0 5e1
+shot item
+poke 7a00 cc
+poke 7a01 58
+3
+peek b6 70c 755 756
+shot after
