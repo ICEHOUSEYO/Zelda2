@@ -957,6 +957,7 @@ DrawRoom:
     inx
     dey
     bne :-
+    jsr TownMood            ; a town in its own colours: its background palettes
     jsr ComputeAttr
     lda #$20                ; the room goes into both nametables: the original dialogue
     jsr DrawNT              ; box draws into $2400 and shows that nametable while open
@@ -1275,6 +1276,36 @@ PutSpriteAt16:
 
 
 ; ---------------------------------------------------------------- tables
+; Towns keep their sprite colours; their background palettes follow the original town's mood
+; (tools/tilesets.py TOWN_MOOD). Houses and cellars (areas TOWN_AREAS and up) keep the default.
+TownMood:
+    lda td_pal
+    bne @r
+    lda RegionIndex
+    cmp #1
+    bne @r
+    ldx AreaIndex
+    cpx #TOWN_AREAS
+    bcs @r
+    lda TownPal,x
+    beq @r
+    asl a                   ; mood 1.. -> 16 bytes each
+    asl a
+    asl a
+    asl a
+    tax
+    lda #$3F
+    sta $2006
+    lda #$00
+    sta $2006
+    ldy #16
+:   lda TownMoods - 16,x
+    sta $2007
+    inx
+    dey
+    bne :-
+@r: rts
+
 ; The spell-cast flash (bank 0 $9235) ends by writing sprite palette 0 from the side-view
 ; area's tables: the sky colour ($0751, which lands in the universal background) and Link's
 ; colours. Point them at the top-down ones.

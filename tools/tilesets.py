@@ -42,6 +42,31 @@ PALSETS['great'] = [0x0F, 0x30, 0x12, 0x16, 0x0F, 0x01, 0x11, 0x31, 0x0F, 0x01, 
 import enemies as _en
 for _k in ('field', 'palace', 'great'):
     PALSETS[_k] = PALSETS[_k][:24] + _en.SPRITE_PALS
+# town moods after the original towns' own colours (tools/maps.py TOWN_MOOD picks one per area):
+# only background palettes 1-3 change: palette 0 is also the HUD's, the sprites keep the town's
+_T = PALSETS['town']
+TOWN_MOODS = {
+    'olive': [0x0F, 0x30, 0x12, 0x16, 0x0F, 0x30, 0x29, 0x19, 0x0F, 0x28, 0x18, 0x0F, 0x0F, 0x37, 0x27, 0x0F],
+    'teal':  [0x0F, 0x30, 0x12, 0x16, 0x0F, 0x30, 0x2A, 0x1A, 0x0F, 0x2C, 0x1C, 0x0F, 0x0F, 0x30, 0x10, 0x0F],
+    'white': [0x0F, 0x30, 0x12, 0x16, 0x0F, 0x30, 0x29, 0x19, 0x0F, 0x30, 0x27, 0x0F, 0x0F, 0x30, 0x10, 0x0F],
+    'dusk':  [0x0F, 0x30, 0x12, 0x16, 0x0F, 0x39, 0x19, 0x09, 0x0F, 0x39, 0x19, 0x0F, 0x0F, 0x33, 0x13, 0x0F],
+    'night': [0x0F, 0x30, 0x12, 0x16, 0x0F, 0x1A, 0x0A, 0x0F, 0x0F, 0x10, 0x00, 0x0F, 0x0F, 0x10, 0x00, 0x0F],
+}
+for _k, _v in TOWN_MOODS.items():
+    PALSETS['town_' + _k] = _v + _T[16:]
+# region 1 area -> mood, as the original colours its towns (sky and walls)
+TOWN_MOOD = {}
+for _a in (3, 4, 5, 0x18):
+    TOWN_MOOD[_a] = 'olive'
+for _a in (6, 7, 8, 0x12, 0x13, 0x14):
+    TOWN_MOOD[_a] = 'teal'
+for _a in (9, 0xA, 0xB):
+    TOWN_MOOD[_a] = 'white'
+for _a in (0xF, 0x10, 0x11):
+    TOWN_MOOD[_a] = 'dusk'
+for _a in (0x15, 0x16, 0x17):
+    TOWN_MOOD[_a] = 'night'
+TOWN_AREAS = 0x19
 PALSET_ORDER = ['town', 'palace', 'field']          # td_pal values (maps.py PALETTES)
 PALSET_TILESET = {'town': 'town', 'palace': 'palace', 'field': 'field'}
 
@@ -125,24 +150,24 @@ ART = {
 2222222222222222
 2222222222222222
 """,
-    # tiled floor, palette 3
+    # wooden floor, palette 2
     'floor': """
+2222222322222222
+2222222322222222
+2222222322222222
 3333333333333333
-3111111231111112
-3122222231222222
-3122222231222222
-3122222231222222
-3122222231222222
-3122222231222222
-3222222232222222
+2222222222223222
+2222222222223222
+2222222222223222
 3333333333333333
-3111111231111112
-3122222231222222
-3122222231222222
-3122222231222222
-3122222231222222
-3122222231222222
-3222222232222222
+2223222222222222
+2223222222222222
+2223222222222222
+3333333333333333
+2222222223222222
+2222222223222222
+2222222223222222
+3333333333333333
 """,
     # cellar stone, palette 3
     'cellarwall': """
@@ -165,22 +190,22 @@ ART = {
 """,
     # cellar floor, palette 3
     'cellarfloor': """
-3333333333333333
-3333333333333333
-3323333333333333
-3333333333332333
-3333333333333333
-3333333333333333
-3333333233333333
-3333333333333333
-3333333333333333
-3333333333333333
-3333333333323333
-3233333333333333
-3333333333333333
-3333333333333333
-3333323333333333
-3333333333333333
+2222222222222222
+2333333323333333
+2333333323333333
+2333333323333333
+2333333323333333
+2333333323333333
+2333333323333333
+2222222222222222
+3333233333333233
+3333233333333233
+3333233333333233
+3333233333333233
+3333233333333233
+3333233333333233
+3333233333333233
+2222222222222222
 """,
     # pond water, HUD palette 0 (white, blue, red)
     'water': """
@@ -260,8 +285,8 @@ ART = {
 """,
     # table, palette 2
     'table': """
-................
-.33333333333333.
+2222222322222222
+2333333333333332
 3111111111111113
 3122222222222213
 3122222222222213
@@ -269,13 +294,13 @@ ART = {
 3122222222222213
 3111111111111113
 3333333333333333
-.3223......3223.
-.3223......3223.
-.3223......3223.
-.3223......3223.
-.3333......3333.
-................
-................
+2322322222232232
+2322322222232232
+3322333333332233
+2322322223232232
+2333322223233332
+2222222223222222
+3333333333333333
 """,
     # dark doorway into the next room, palette 2
     'doorway': """
@@ -410,7 +435,7 @@ TOWN = [
     ('bush', 'B', 'bush', 1, 3),
     ('flowers', '*', 'flowers', 1, 0),
     ('stone', 'S', [0x5A, 0x5A, 0x5A, 0x5A], 3, 3),
-    ('floor', '_', 'floor', 3, 0),
+    ('floor', '_', 'floor', 2, 0),
     ('boulder', 'O', [('ow', 0x56), ('ow', 0x58), ('ow', 0x57), ('ow', 0x59)], 2, 3),
     ('cellarwall', 'C', 'cellarwall', 3, 3),
     ('cellarfloor', ',', 'cellarfloor', 3, 0),
@@ -610,6 +635,14 @@ def write_inc(rom_path, path):
     for p in PALSET_ORDER + ['great']:
         lines.append('  .byte ' + ','.join('$%02X' % x for x in PALSETS[p]))
     lines.append('PAL_GREAT = %d' % len(PALSET_ORDER))
+    moods = list(TOWN_MOODS)
+    lines.append('; towns (region 1 areas below TOWN_AREAS): background palettes by mood')
+    lines.append('TownMoods:')
+    for m in moods:
+        lines.append('  .byte ' + ','.join('$%02X' % x for x in TOWN_MOODS[m]))
+    lines.append('TOWN_AREAS = %d' % TOWN_AREAS)
+    lines.append('TownPal: .byte ' + ','.join(
+        '%d' % (1 + moods.index(TOWN_MOOD[a]) if a in TOWN_MOOD else 0) for a in range(TOWN_AREAS)))
     lines.append('; palaces by region (3, 4, 5): CHR pair')
     lines.append('PalaceChr: .byte %d, %d, %d' % (CHR_PAIR['palace'], CHR_PALACE4, CHR_PALACE5))
     lines.append('PalChr:')

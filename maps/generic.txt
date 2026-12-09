@@ -1,7 +1,7 @@
 # Rooms used until an area gets its own design (see tools/maps.py, legends in tools/tilesets.py).
 
 # ---- house interiors (region 1, areas $1C-$23: one house per page). Back wall with windows,
-# wooden floor, the way out at the bottom.
+# wooden floor, two tables clear of the townspeople's lanes (rows 4-7), the way out at the bottom.
 room gen_house
 ################
 #HHWHHHHHHHHWHH#
@@ -12,7 +12,7 @@ room gen_house
 #______________#
 #______________#
 #______________#
-#______________#
+#_tt________tt_#
 #______________#
 #######__#######
 list gen_house gen_house

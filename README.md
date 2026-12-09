@@ -105,4 +105,6 @@ woman, the wise man and the soldier are still recognisable. Other new art is ori
    them and stay taken~~, ~~fairies refill life~~, ~~palace enemies (Myu, Bubble, Ra, Bot, Stalfos, Iron
    Knuckles)~~, ~~the crystal statue (palace done, refill, next level's XP)~~. ~~Horsehead (a 32x32 boss who
    throws his mace, stays beaten)~~. ~~Palace 2 (Midoro) and palace 5 (Ocean): Helmethead, Gooma, Fokka, fake walls~~. ~~Palaces 3, 4 and 6 (Island, Maze Island, Three-Eye Rock): own sprite bank, Wizzrobe, Rebonack charges, Carock vanishes and casts, Barba breathes fire~~. ~~The Great Palace: blue brick, its own sprite bank, Thunderbird, Dark Link~~. ~~The ending: once Dark Link's puff clears, the original's Triforce scene and credits~~. ~~Lava burns Link and throws him back~~
-6. Graphics and polish: top-down sprites for every character, tilesets per region, balance
+6. Graphics and polish (in progress): ~~each town in the original's colours (daylight, olive,
+   teal, white, dusk, night)~~, ~~wooden floors and tables in houses, flagstones in the cellars~~.
+   Still open: balance from play-testing
