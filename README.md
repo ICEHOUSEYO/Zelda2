@@ -91,15 +91,16 @@ woman, the wise man and the soldier are still recognisable. Other new art is ori
 3. Towns (in progress): ~~NPCs and dialogue (reusing the game's text)~~, ~~house doors and
    interiors~~, ~~smooth scrolling between rooms~~, ~~spells from the wise men~~, ~~HUD updates~~
    (left for later: the other towns' own room designs, healing-lady houses tested end to end)
-4. Enemies and battles (in progress): ~~encounter arenas spawn their enemies~~, ~~sword damage,
+4. ~~Enemies and battles~~: ~~encounter arenas spawn their enemies~~, ~~sword damage,
    contact damage and XP with the original numbers~~, ~~knockback and invincibility~~,
    ~~game over~~, ~~a behaviour and new art for every west Hyrule enemy type~~, ~~thrown rocks,
-   axes and spears (the shield blocks rocks and spears)~~. Still to do: item drops (every 6th
-   kill), east Hyrule's types, enemies in palaces, bosses
-5. Palaces (in progress): ~~Parapa's 14 areas as top-down rooms (tools/palace_import.py drafts
+   axes and spears (the shield blocks rocks and spears)~~, ~~item drops (every 6th kill)~~,
+   ~~east Hyrule's types (a fire-spitting hopper, sand claws, a hornet, a scorpion, a lizard)~~,
+   ~~enemies and bosses in palaces~~
+5. ~~Palaces~~: ~~Parapa's 14 areas as top-down rooms (tools/palace_import.py drafts
    them from the side-view pages)~~, ~~elevators become stairs~~, ~~locked doors open with a key~~,
    ~~the sword breaks blocks~~, ~~keys, the candle and other items lie where the original puts
    them and stay taken~~, ~~fairies refill life~~, ~~palace enemies (Myu, Bubble, Ra, Bot, Stalfos, Iron
    Knuckles)~~, ~~the crystal statue (palace done, refill, next level's XP)~~. ~~Horsehead (a 32x32 boss who
-   throws his mace, stays beaten)~~. ~~Palace 2 (Midoro) and palace 5 (Ocean): Helmethead, Gooma, Fokka, fake walls~~. ~~Palaces 3, 4 and 6 (Island, Maze Island, Three-Eye Rock): own sprite bank, Wizzrobe, Rebonack charges, Carock vanishes and casts, Barba breathes fire~~. ~~The Great Palace: blue brick, its own sprite bank, Thunderbird, Dark Link~~. Next: the ending after Dark Link, lava, east Hyrule's field enemies
+   throws his mace, stays beaten)~~. ~~Palace 2 (Midoro) and palace 5 (Ocean): Helmethead, Gooma, Fokka, fake walls~~. ~~Palaces 3, 4 and 6 (Island, Maze Island, Three-Eye Rock): own sprite bank, Wizzrobe, Rebonack charges, Carock vanishes and casts, Barba breathes fire~~. ~~The Great Palace: blue brick, its own sprite bank, Thunderbird, Dark Link~~. ~~The ending: once Dark Link's puff clears, the original's Triforce scene and credits~~. ~~Lava burns Link and throws him back~~
 6. Graphics and polish: top-down sprites for every character, tilesets per region, balance

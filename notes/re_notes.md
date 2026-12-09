@@ -207,3 +207,16 @@ Font in BG tiles `$D0-$FF`: digits `$D0`, letters `A=$DA`, blank `$F4`. The town
   so a test sets the page's byte to $FF before visiting a boss.
 - Enemy-list byte 1 bit 7 = spawned: set when spawned, cleared on area load ($C542) and when an
   object of a type with $6E41 bit 6 leaves ($DD34), so it can spawn again.
+
+## The ending, lava, east Hyrule
+
+- Bank 5 `$9BBA` (after Link wakes Zelda): `$076C=3`, `$2001=0`, `inc $0726`. Top state 3
+  ($C2D8 table) sets `$076E=$0E` and plays the Triforce scene, then Link and Zelda and the
+  credits (`$076C` becomes 4). The hack does the same when Dark Link's defeat puff ends.
+- Link hurt `$E2EF` subtracts `$E2AE[class*8 + $0779]` from `$0774` (halved when `$070F` is set),
+  sets `$074F |= $40` (life meter redraw), `$E9=1` (sound), `$050C=$20`.
+- The region loader picks the PRG bank `$0769` = `$C4B7[$0707]`; for region 0 (field battles)
+  world 0 is bank 1 (west Hyrule), world 1 bank 1 or 2 by `$070A`, world 2 bank 2 (east Hyrule).
+  Both overworld banks use the same encounter areas (`$8409`), but bank 2's type numbers are
+  other enemies: desert `$16`/`$18`/`$19`, grass `$14`/`$17`/`$18`, forest `$0D`/`$0E`/`$15`/`$1A`,
+  swamp `$11`/`$12`/`$17`, graveyard and lava `$06`/`$1C`, road `$01`.

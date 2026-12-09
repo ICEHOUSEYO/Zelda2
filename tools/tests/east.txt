@@ -1,0 +1,153 @@
+# East Hyrule's battle types (region 0, world 2): spawn, act and draw with their own designs.
+240
+60 START
+30
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+30
+8 A
+8
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+40
+8 START
+until 736 b
+until 736 b
+200 RIGHT
+200 RIGHT
+until 736 6 3000 RIGHT
+until 736 b 600
+4
+save arena
+load arena
+poke 706 2
+poke 707 0
+poke 561 0
+poke 3b 0
+poke 736 0
+poke 73d 0
+20
+poke 774 ff
+save east
+load east
+poke 563 4
+poke 561 1e
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+poke 774 ff
+90
+shot e1e_0
+poke 774 ff
+120
+shot e1e_1
+peek 561 769 7fc0 7fc1 7fc2 7fc3 7fc4 7fc5 7fc6 7fc7 7fc8 7fc9
+load east
+poke 563 4
+poke 561 1d
+poke 3b 1
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+poke 774 ff
+90
+shot e1d_0
+poke 774 ff
+120
+shot e1d_1
+peek 561 769 7fc0 7fc1 7fc2 7fc3 7fc4 7fc5 7fc6 7fc7 7fc8 7fc9
+load east
+poke 563 5
+poke 561 22
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+poke 774 ff
+90
+shot e22_0
+poke 774 ff
+120
+shot e22_1
+peek 561 769 7fc0 7fc1 7fc2 7fc3 7fc4 7fc5 7fc6 7fc7 7fc8 7fc9
+load east
+poke 563 5
+poke 561 23
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+poke 774 ff
+90
+shot e23_0
+poke 774 ff
+120
+shot e23_1
+peek 561 769 7fc0 7fc1 7fc2 7fc3 7fc4 7fc5 7fc6 7fc7 7fc8 7fc9
+load east
+poke 563 6
+poke 561 27
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+poke 774 ff
+90
+shot e27_0
+poke 774 ff
+120
+shot e27_1
+peek 561 769 7fc0 7fc1 7fc2 7fc3 7fc4 7fc5 7fc6 7fc7 7fc8 7fc9
+load east
+poke 563 6
+poke 561 28
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+poke 774 ff
+90
+shot e28_0
+poke 774 ff
+120
+shot e28_1
+peek 561 769 7fc0 7fc1 7fc2 7fc3 7fc4 7fc5 7fc6 7fc7 7fc8 7fc9
+load east
+poke 563 7
+poke 561 2f
+poke 3b 2
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+poke 774 ff
+90
+shot e2f_0
+poke 774 ff
+120
+shot e2f_1
+peek 561 769 7fc0 7fc1 7fc2 7fc3 7fc4 7fc5 7fc6 7fc7 7fc8 7fc9
+load east
+poke 563 8
+poke 561 34
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+poke 774 ff
+90
+shot e34_0
+poke 774 ff
+120
+shot e34_1
+peek 561 769 7fc0 7fc1 7fc2 7fc3 7fc4 7fc5 7fc6 7fc7 7fc8 7fc9

@@ -37,6 +37,7 @@ PK_AXE      = 2
 PK_SPEAR    = 3
 PK_MACE     = 4
 PK_HELMET   = 5
+RegionBank  = $0769     ; the region's PRG bank (field: 1 west Hyrule, 2 east)
 TopState    = $076C     ; 1 in game, 3 the ending
 PageFlag    = $C2A6     ; X = page -> A nonzero while its boss / item / door is still there
 PageClear   = $C295
@@ -160,13 +161,10 @@ EnemyPlace:
 Classify:
     ldy ObjType,x
     cpy #<EN_TYPES
-    bcs @hp
-    lda RegionIndex         ; field battles: west Hyrule's types only so far
-    bne :+
-    lda WorldIndex
-    beq @west
-    bne @hp
-:
+    bcc :+
+    jmp @hp
+:   lda RegionIndex         ; field battles: by the overworld's PRG bank
+    beq @field
     cmp #3                  ; palaces 1, 2, 5
     beq @r3
     cmp #5                  ; the Great Palace
@@ -210,6 +208,17 @@ Classify:
     beq @none
     lda #K_BOSS
 @r: rts
+@field:
+    lda RegionBank
+    cmp #2
+    bne @west
+    lda EEnKind,y           ; east Hyrule
+    beq @hp
+    sta td_en_kind,x
+    lda EEnLook,y
+    sta td_en_look,x
+    lda td_en_kind,x
+    rts
 @west:
     lda EnKind,y
     beq @hp
@@ -443,11 +452,17 @@ Fire:
     beq @g
     lda PEnProj,y
     bpl @pk
+@east:
+    lda EEnProj,y
+    bpl @pk
 @q: lda QEnProj,y
     bpl @pk
 @g: lda GEnProj,y
     bpl @pk
 @west:
+    lda RegionBank
+    cmp #2
+    beq @east
     lda EnProj,y
 @pk:
 :   sta tmp3
