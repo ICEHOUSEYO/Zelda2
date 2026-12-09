@@ -977,8 +977,167 @@ HORSEHEAD_B = """
 ................
 """
 
+
+_BODY = HORSEHEAD_A.strip('\n').split('\n')[16:]
+_BODYB = HORSEHEAD_B.strip('\n').split('\n')[16:]
+HELM = """
+..............11
+.............133
+.............132
+..........111122
+........11333322
+.......133333222
+......1333222222
+......1332222222
+......1322111111
+......1321131111
+......1322111111
+......1322222222
+......1332222222
+.......133222222
+........11122222
+..........111111
+""".strip('\n').split('\n')
+GOOMA_HEAD = """
+................
+.....11.........
+.....131........
+......1311111111
+.......132222222
+......1222222222
+.....12222222222
+.....12311222222
+.....12131222222
+.....12222222222
+.....12222111111
+.....12221333333
+.....12221313131
+......1222111111
+.......122222222
+..1111..11111111
+""".strip('\n').split('\n')
+GOOMA_BODY = """
+.133331.12222222
+1332223112222222
+1322222312222222
+1222222212223333
+1222222212233333
+.122222112233333
+..1222211223333 3
+..1333311223333 3
+..1333311222333 3
+...1111112223333
+.......122222222
+.......122211111
+......12221.....
+......12221.....
+.....133331.....
+.....111111.....
+""".replace(' ','').strip('\n').split('\n')
+GOOMA_BODY_B = GOOMA_BODY[:12] + """
+.....12221......
+.....12221......
+....133331......
+....111111......
+""".strip('\n').split('\n')
+HELMET_A = '\n'+'\n'.join(HELM+_BODY)+'\n'
+HELMET_B = '\n'+'\n'.join(HELM+_BODYB)+'\n'
+GOOMA_A = '\n'+'\n'.join(GOOMA_HEAD+GOOMA_BODY)+'\n'
+GOOMA_B = '\n'+'\n'.join(GOOMA_HEAD+GOOMA_BODY_B)+'\n'
+FOKKA = ["""
+.....111111.....
+....13333331....
+...1333333331...
+...1311331131...
+...1313333131...
+....13322331....
+.....132231.....
+...1112222111...
+..131222222131..
+.13312222221331.
+.1221222222122 1.
+..11122222211...
+....12211221....
+....1221.1221...
+....1331.1331...
+....1111.1111...
+""", """
+.....111111.....
+....13333331....
+...1333333331...
+...1333333331...
+...1333333331...
+....13333331....
+.....133331.....
+...1112222111...
+..131222222131..
+.13312222221331.
+.12212222221221.
+..11122222211...
+....12211221....
+....1221.1221...
+....1331.1331...
+....1111.1111...
+""", """
+.....11111......
+....1333331.....
+...133333331....
+..1311333331....
+.12213333331....
+1222133333 31....
+.11.1333331.....
+....11222211....
+...1222222221...
+...13222222131..
+...1222222211...
+...1122222221...
+....12211221....
+....1221.1221...
+...1331..13331..
+...111...11111..
+""", """
+.....11111......
+....1333331.....
+...133333331....
+..1311333331....
+.12213333331....
+122213333331....
+.11.1333331.....
+....11222211....
+...1222222221...
+...13222222131..
+...1222222211...
+...1122222221...
+....1222221.....
+....12211221....
+....1331.1331...
+....1111.1111...
+"""]
+FOKKA = [f.replace(' ', '') for f in FOKKA]
+DESIGNS += [('fokka', 'blue', FOKKA), ('ra_b', 'blue', RA), ('myu_b', 'blue', MYU)]
+HELMET_PROJ = """
+........
+........
+...11...
+..1331..
+.133321.
+13322221
+13211121
+13213121
+12211121
+.122221.
+..1111..
+........
+........
+........
+........
+........
+"""
+
 BOSSES = [
-    ('horsehead', 'red', [HORSEHEAD_A, HORSEHEAD_B]),
+    ('horsehead', 'red', [HORSEHEAD_A, HORSEHEAD_B], 'mace'),
+    ('helmethead', 'blue', [HELMET_A, HELMET_B], 'helmet'),
+    ('gooma', 'red', [GOOMA_A, GOOMA_B], 'mace'),
 ]
 
 MACE = """
@@ -1001,14 +1160,15 @@ MACE = """
 """
 
 # Which designs each sprite bank holds (both hold every projectile and item).
-PALACE_SET = ['slime', 'slime_b', 'goblin', 'knight', 'knight_r', 'stalfos', 'skull', 'ra', 'myu',
-              'puff']
+PALACE_SET = ['slime', 'slime_b', 'knight', 'knight_r', 'stalfos', 'skull', 'ra', 'ra_b', 'myu',
+              'myu_b', 'fokka', 'puff']
 
 
 PROJECTILES = [('rock', ROCK), ('fire', FIRE), ('axe0', AXE0), ('axe1', AXE1), ('spear_v', SPEAR_V),
                ('jar', JAR), ('bag', BAG), ('key', KEY), ('candle', CANDLE), ('fairy', FAIRY),
-               ('treasure', TREASURE), ('crystal', CRYSTAL), ('mace', MACE)]
-PROJ_KINDS = {'rock': 0, 'fire': 1, 'axe': 2, 'spear': 3, 'mace': 4}
+               ('treasure', TREASURE), ('crystal', CRYSTAL), ('mace', MACE),
+               ('helmet', HELMET_PROJ)]
+PROJ_KINDS = {'rock': 0, 'fire': 1, 'axe': 2, 'spear': 3, 'mace': 4, 'helmet': 5}
 
 # behaviours (src/enemy.s)
 
@@ -1039,20 +1199,32 @@ TYPES = {
     0x21: ('shooter', 'spitter', 'rock'),
     0x22: ('shooter', 'goblin_b', 'spear'),
 }
-NTYPES = 0x23
+NTYPES = 0x24
 
 # palaces 1, 2 and 5 (region 3). Type 0 is the fairy (src/enemy.s Classify); $05 drips and
 # $14 marks the crystal's spot: nothing to draw.
 PALACE_TYPES = {
+    0x03: ('slime', 'slime', None),
     0x04: ('crawler', 'myu', None),
     0x06: ('flyer', 'skull', None),
+    0x07: ('flyer', 'ra', None),
+    0x0A: ('flyer', 'ra_b', None),
     0x0B: ('flyer', 'ra', None),
     0x0C: ('slime', 'slime_b', None),
     0x0E: ('flyer', 'skull', None),
-    0x18: ('walker', 'knight', None),
+    0x0F: ('flyer', 'ra', None),
+    0x11: ('crawler', 'myu_b', None),
+    0x12: ('walker', 'stalfos', None),
+    0x18: ('walker', 'knight_r', None),
+    0x19: ('walker', 'knight_r', None),
+    0x1A: ('shooter', 'knight', 'spear'),
+    0x1B: ('flyer', 'ra', None),
+    0x1D: ('shooter', 'fokka', 'fire'),
     0x1E: ('walker', 'knight_r', None),
     0x1F: ('walker', 'stalfos', None),
-    0x21: ('boss', 'horsehead', 'mace'),
+    0x20: ('boss', 'gooma', None),
+    0x21: ('boss', 'horsehead', None),     # Helmethead in palace 2 (src/enemy.s Classify)
+    0x23: ('walker', 'stalfos', None),
 }
 
 
@@ -1122,7 +1294,7 @@ def tiles(base, bank='field'):
         for f in fr:
             put16(grid(f))
     bbase = []
-    for name, _, fr in BOSSES:
+    for name, _, fr, _ in BOSSES:
         if bank != 'palace':
             bbase.append(0)
             continue
@@ -1171,14 +1343,17 @@ def write_inc(lines, base):
     lines.append('LookTile: .byte ' + ','.join('%d' % v for v in dbase))
     lines.append('LookTileP: .byte ' + ','.join('%d' % v for v in dbase_p))
     lines.append('BossTile: .byte ' + ','.join('%d' % v for v in bbase))
-    lines.append('BossPal: .byte ' + ','.join('%d' % PAL[p] for _, p, _ in BOSSES))
+    lines.append('BossPal: .byte ' + ','.join('%d' % PAL[p] for _, p, _, _ in BOSSES))
+    lines.append('BossProj: .byte ' + ','.join('%d' % PROJ_KINDS[q] for _, _, _, q in BOSSES))
+    lines.append('BOSS_HELMETHEAD = %d' % bname.index('helmethead'))
+    lines.append('LOOK_KNIGHT = %d' % dname.index('knight'))
     lines.append('LookPal: .byte ' + ','.join('%d' % PAL[p] for _, p, _ in DESIGNS))
     lines.append('LookFrames: .byte ' + ','.join('%d' % len(f) for _, _, f in DESIGNS))
     lines.append('LOOK_PUFF = %d' % dname.index('puff'))
     lines.append('LOOK_SLIME = %d' % dname.index('slime'))
     lines.append('LOOK_GOBLIN = %d' % dname.index('goblin'))
-    lines.append('ProjTile: .byte %d,%d,%d,%d,%d' % (pbase['rock'], pbase['fire'], pbase['axe0'], pbase['spear_v'],
-                                                     pbase['mace']))
+    lines.append('ProjTile: .byte ' + ','.join('%d' % pbase[k] for k in
+                                               ('rock', 'fire', 'axe0', 'spear_v', 'mace', 'helmet')))
     lines.append('PROJ_AXE1 = %d' % pbase['axe1'])
     lines.append('ITEM_JAR = %d' % pbase['jar'])
     lines.append('ITEM_BAG = %d' % pbase['bag'])

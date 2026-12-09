@@ -1,7 +1,7 @@
 # parapa: drafted by tools/palace_import.py from the side-view pages, then edited.
 # Legend (tools/tilesets.py PALACE): # wall  . floor  , paving  | column  S statue
 #   B breakable block (sword)  D locked door (key)  v / ^ stairs down / up  c rug
-#   w drapes  L lava  K crystal statue
+#   w drapes  L lava  K crystal statue  F wall Link can walk through
 
 # area $00: left FC down 12 up 00 right FC
 room parapa_00_0 palace

@@ -1,4 +1,4 @@
-# Parapa palace: stairs down, a locked door with a key, sword-breakable blocks, the candle, the crystal statue, Horsehead (fights, dies, stays dead).
+# Palaces 1, 2 and 5 (Parapa, Midoro, Ocean): stairs down, a locked door with a key, sword-breakable blocks, the candle, the crystal statue, Horsehead (fights, dies, stays dead).
 # Every west Hyrule battle type (area, terrain $0563): enemies spawn, act and draw.
 240
 60 START
@@ -181,3 +181,83 @@ poke 7a0c 0
 30
 peek b6 a1 7fc0 7a05
 shot k2
+load pal
+poke 561 22
+poke 75c 89
+poke 691 ff
+poke 3b 0
+poke 736 7
+poke 73d 0
+120
+poke 72a 1
+40
+poke 7a0c 0
+30
+peek 561 a1 7fc0 7fc6 c2
+shot hh0
+poke 774 ff
+poke c2 2
+poke 4e 40
+poke 7a00 60
+poke 7a01 58
+2 LEFT
+8 B
+poke 755 0
+poke 756 0
+20
+peek c2 b6 7fc0 691
+40
+poke 7a0c 0
+30
+peek b6 a1 7fc0
+shot hh1
+load pal
+poke 561 3e
+poke 75c f9
+poke 69f ff
+poke 3b 0
+poke 736 7
+poke 73d 0
+120
+poke 72a 1
+40
+poke 7a0c 0
+30
+peek 561 a1 7fc0 7fc6 c2
+shot gm0
+poke 774 ff
+poke c2 2
+poke 4e 40
+poke 7a00 60
+poke 7a01 58
+2 LEFT
+8 B
+poke 755 0
+poke 756 0
+20
+peek c2 b6 7fc0 69f
+40
+poke 7a0c 0
+30
+peek b6 a1 7fc0
+shot gm1
+load pal
+poke 561 3e
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 794 1
+120
+poke 72a 3
+poke 7a0c 0
+30
+poke 774 ff
+poke 7a00 30
+poke 7a01 88
+peek 561 7a05 7afa
+shot oc0
+40 RIGHT
+30 UP
+60 RIGHT
+peek 7a00 7a01 7afa 794
+shot oc1

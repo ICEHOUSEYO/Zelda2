@@ -452,6 +452,7 @@ PALACE = [
     ('up', '^', 'stairs_up', 1, 0x20),
     ('paving', ',', 'paving', 3, 0),
     ('crystal', 'K', [0x8E, 0x90, 0x8F, 0x91], 3, 3),
+    ('fakewall', 'F', [0x64, 0x65, 0x65, 0x64], 1, 0),   # looks like wall, walk through
 ]
 PALACE_FREE = list(range(0x00, 0x34))
 

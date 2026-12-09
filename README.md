@@ -101,5 +101,5 @@ woman, the wise man and the soldier are still recognisable. Other new art is ori
    ~~the sword breaks blocks~~, ~~keys, the candle and other items lie where the original puts
    them and stay taken~~, ~~fairies refill life~~, ~~palace enemies (Myu, Bubble, Ra, Bot, Stalfos, Iron
    Knuckles)~~, ~~the crystal statue (palace done, refill, next level's XP)~~. ~~Horsehead (a 32x32 boss who
-   throws his mace, stays beaten)~~. Next: lava, then the other palaces
+   throws his mace, stays beaten)~~. ~~Palace 2 (Midoro) and palace 5 (Ocean): Helmethead, Gooma, Fokka, fake walls~~. Next: palaces 3, 4 and 6, the Great Palace, lava
 6. Graphics and polish: top-down sprites for every character, tilesets per region, balance

@@ -173,5 +173,13 @@ Font in BG tiles `$D0-$FF`: digits `$D0`, letters `A=$DA`, blank `$F4`. The town
   $C295 clears page 3's flag.
 - Page flags start as $FF (all present). Region 3's table is at $0680 (CF30 = 3): byte area/2,
   odd areas in the low nibble. Clearing the boss's page flag keeps him beaten (top-down only).
+- Boss init (bank 4 $BCA1, types $20 and $21): PageFlag with X = 1 (always page 1); a clear flag
+  sets $B6 = 0, so a beaten boss never comes back. $21 is Horsehead in Parapa (area $0D) and
+  Helmethead in palace 2 (area $22, HP 48); $20 is Gooma in palace 5 (area $3E, HP 32). Bosses are
+  on page 1, crystal statues (type $14) on page 3 of the same area.
+- Palace 5: the statue object is on area $3E page 3, but the imported pages put the statue's
+  drawing on area $29 page 3; maps/ocean.txt moves it to $3E.
+- Tests that poke $0707 = 3 from a field battle leave $0680's flags from the previous region,
+  so a test sets the page's byte to $FF before visiting a boss.
 - Enemy-list byte 1 bit 7 = spawned: set when spawned, cleared on area load ($C542) and when an
   object of a type with $6E41 bit 6 leaves ($DD34), so it can spawn again.

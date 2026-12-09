@@ -36,6 +36,7 @@ PK_FIRE     = 1
 PK_AXE      = 2
 PK_SPEAR    = 3
 PK_MACE     = 4
+PK_HELMET   = 5
 PageFlag    = $C2A6     ; X = page -> A nonzero while its boss / item / door is still there
 PageClear   = $C295
 HIT_TIME    = 16        ; flash / no-repeat-hit frames after a sword hit
@@ -190,6 +191,16 @@ Classify:
     lda PEnLook,y
     sta td_en_look,x
     lda td_en_kind,x
+    cmp #K_BOSS             ; type $21 is palace 2's Helmethead past Parapa's areas
+    bne :+
+    lda AreaIndex
+    cmp #$0E
+    bcc :+
+    cpy #$21
+    bne :+
+    lda #<BOSS_HELMETHEAD
+    sta td_en_look,x
+:   lda td_en_kind,x
     rts
 @west:
     lda EnKind,y
@@ -219,7 +230,11 @@ Classify:
     cmp #4
     bcc @slime
     lda #<LOOK_GOBLIN
-    sta td_en_look,x
+    ldy td_pal              ; (palaces have no goblin)
+    cpy #1
+    bne :+
+    lda #<LOOK_KNIGHT
+:   sta td_en_look,x
     lda #K_WALKER
     bne @set
 @slime:
@@ -405,7 +420,13 @@ Fire:
 @free:
     sty tmp4
     ldy ObjType,x
-    lda RegionIndex
+    lda td_en_kind,x
+    cmp #K_BOSS
+    bne :+
+    ldy td_en_look,x
+    lda BossProj,y
+    bpl :+++
+:   lda RegionIndex
     beq :+
     lda PEnProj,y
     bpl :++
@@ -1494,6 +1515,10 @@ ProjDraw:
     cpy #PK_FIRE
     bne :+
     lda #2                  ; red
+    sta tmp2
+:   cpy #PK_HELMET
+    bne :+
+    lda #3                  ; blue
     sta tmp2
 :   cpy #PK_AXE
     bne @spear

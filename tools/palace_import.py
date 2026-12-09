@@ -20,8 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # original metatile -> top-down map character (tools/tilesets.py PALACE)
 SYM = {0x40: ',', 0x42: ',', 0x4B: '#', 0x85: ',', 0x43: '|', 0x44: '|', 0x46: 'D',
        0x49: 'S', 0x4A: 'S', 0xD1: 'S', 0x4C: 'B', 0x4E: '.', 0x83: 'L', 0x84: 'L',
-       0x80: 'c', 0x81: 'c', 0xCF: 'w', 0xD0: 'w', 0xC2: ',', 0xC3: ',', 0xC4: ','}
-WALK = set('.,c')
+       0x80: 'c', 0x81: 'c', 0xCF: 'w', 0xD0: 'w', 0xC2: ',', 0xC3: ',', 0xC4: ',', 0x47: 'F', 0x45: ','}
+WALK = set('.,cF')
 
 
 def dump(rom, region, areas):
@@ -106,7 +106,7 @@ def main():
     print('# %s: drafted by tools/palace_import.py from the side-view pages, then edited.' % name)
     print('# Legend (tools/tilesets.py PALACE): # wall  . floor  , paving  | column  S statue')
     print('#   B breakable block (sword)  D locked door (key)  v / ^ stairs down / up  c rug')
-    print('#   w drapes  L lava  K crystal statue')
+    print('#   w drapes  L lava  K crystal statue  F wall Link can walk through')
     for a in areas:
         lk = links(ws[a], a)
         print('\n# area $%02X: left %02X down %02X up %02X right %02X' % (a, *lk))
