@@ -465,19 +465,18 @@ CrystalStep:                ; from PalaceStep: C=1 if the statue took the crysta
     rts
 :   lda #$15
     sta td_crys
-    dec Crystals
-    lda #8
-    sta $EF
-    lda #$80
-    sta SndReq3
-    lda WorldIndex
+    lda WorldIndex          ; this palace's "done" flag
     beq :+
-    clc
-    adc #2
+    adc #1                  ; (C=1 here: +2)
 :   sec
     adc $056C
     tay
     sta $078C,y
+    dec Crystals
+    lda #$80
+    sta SndReq3
+    lda #8
+    sta SndReq
     lda #$FF                ; refill
     sta $070C
     sta $070D
