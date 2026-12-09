@@ -58,6 +58,18 @@ td_locked   = $7AF0     ; 1: this room's door leads somewhere but is shut in the
 td_dooropen = $7AF1     ; frames a shut door stays open (a townsperson just went in)
 td_house    = $7AF2     ; 1 in a one-room house (areas $1C-$23): every edge leads out
 td_npc_look = $7AF3     ; 6: townsperson's design (tools/people.py)
+; enemies: WRAM $7FC0-$7FE6 is unused by the original (checked in every test run so far)
+td_en_kind  = $7FC0     ; 6: behaviour (tools/enemies.py KINDS)
+td_en_look  = $7FC6     ; 6: design
+td_en_st    = $7FCC     ; 6: behaviour state (shooter wind-up, spider phase, burrower hidden)
+NPROJ       = 3
+td_pr_x     = $7FD2     ; projectiles: 3 each
+td_pr_y     = $7FD5
+td_pr_dx    = $7FD8
+td_pr_dy    = $7FDB
+td_pr_k     = $7FDE     ; 0 free, else kind + 1
+td_pr_src   = $7FE1     ; slot of the enemy that threw it (its damage class)
+td_pr_t     = $7FE4     ; frames to live
 td_map      = $7B00     ; 192 bytes: current room metatiles
 td_hud      = $7BC0     ; 64 bytes: HUD rows 2-3 as the original drew them
 
@@ -92,4 +104,6 @@ ORIG_SPAWN  = $D62F     ; spawn object for page $00, column $01 into slot $10 (n
 .global NpcSpawnRoom, NpcUpdate, NpcDraw, NpcTryTalk
 .global MtTL, MtTR, MtBL, MtBR, MtPal, MtSolid, Palettes, PalChr
 .global FigureDesign, DesignTile, DesignPal, FIGURES
+.global EnKind, EnLook, EnProj, LookTile, LookPal, LookFrames, ProjTile
+.global EN_TYPES, LOOK_PUFF, LOOK_SLIME, LOOK_GOBLIN, PROJ_AXE1, PROJ_SPEAR_H
 .global EnemyPlace, EnemyUpdate, EnemyDraw, HitboxAt, LinkHurtStep, KbMove

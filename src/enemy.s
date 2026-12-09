@@ -2,8 +2,8 @@
 ; The original spawner fills the object slots and sets each enemy's hit points from the
 ; region's tables ($C2,x). The numbers stay the original's: sword damage ($E66C by attack
 ; level), contact damage (the fixed bank's own routine at $E2EF, by the enemy's damage class
-; and Link's life level) and XP ($DDC0/$DDDC by the enemy's XP class). Movement is new: a
-; generic top-down behaviour per enemy, chosen from its hit points for now.
+; and Link's life level) and XP ($DDC0/$DDDC by the enemy's XP class). Movement and art are
+; new: tools/enemies.py gives each west Hyrule type a behaviour, a design and a projectile.
 .include "z2.inc"
 .include "td.inc"
 
@@ -23,16 +23,22 @@ Knocked     = $0518     ; nonzero: the damage routine is still knocking Link bac
 ORIG_HURT   = $E2EF     ; X = enemy slot: damage Link by its class, C=1 if hurt
 SndReq2     = $ED
 
-EN_PAL      = 3
-MS_SLIME    = 15
-MS_BRUTE    = 17
-MS_PUFF     = 19
-KIND_NONE   = 0
-KIND_SLIME  = 1
-KIND_BRUTE  = 2
+K_NONE      = 0         ; behaviours (tools/enemies.py KINDS)
+K_SLIME     = 1
+K_WALKER    = 2
+K_SHOOTER   = 3
+K_FLYER     = 4
+K_CRAWLER   = 5
+K_SPIDER    = 6
+K_BURROW    = 7
+PK_ROCK     = 0         ; projectiles (tools/enemies.py PROJ_KINDS)
+PK_FIRE     = 1
+PK_AXE      = 2
+PK_SPEAR    = 3
 HIT_TIME    = 16        ; flash / no-repeat-hit frames after a sword hit
 DEAD_TIME   = 16
 KB_TIME     = 8
+HIDDEN      = $80       ; td_en_st of a burrower that is underground
 
 ; box scratch (zero page, free while the engine runs)
 bx0 = $09
@@ -43,21 +49,31 @@ by1 = $0D
 .segment "BANK8"
 
 ; ---------------------------------------------------------------- spawning
-; After the spawner ran for the room: drop objects with no top-down behaviour yet and give
-; the rest a free spot.
+; After the spawner ran for the room: give each enemy its behaviour and look, drop objects
+; with none (items, generators, ...) and put the rest on a free spot.
 EnemyPlace:
+    ldx #NPROJ - 1
+    lda #0
+:   sta td_pr_k,x
+    dex
+    bpl :-
     ldx #5
 @l: stx td_npc_i
     lda #0
     sta td_en_hit,x
     sta td_en_dead,x
+    sta td_en_st,x
+    sta td_npc_face,x
     lda ObjActive,x
     beq @next
-    jsr Kind
+    jsr Classify
     bne :+
-    lda #0                  ; not handled yet (spawners, items, ...)
+    lda #0                  ; nothing to do with it top-down
     sta ObjActive,x
     beq @next
+:   lda ObjHP,x             ; a few types have 0 hit points: one hit kills them
+    bne :+
+    inc ObjHP,x
 :   ; start in a column near where the original put it, on a row that is free
     lda ObjX,x
     cmp #ROOM_W_PX - 16
@@ -108,29 +124,58 @@ EnemyPlace:
     sta td_npc_t,x
     lda #$FF                ; resting
     sta td_npc_dir,x
+    lda td_en_kind,x
+    cmp #K_BURROW
+    bne @next
+    lda #HIDDEN             ; burrowers start underground
+    sta td_en_st,x
 @next:
     ldx td_npc_i
     dex
-    bpl @l
-    rts
+    bmi :+
+    jmp @l
+:   rts
 
-; X = slot -> A = kind (Z set for none). Keeps X.
-Kind:
+; X = slot: set td_en_kind / td_en_look from the type table (west Hyrule) or, for types not
+; in it yet, from the hit points. -> A = kind, Z set for none. Keeps X.
+Classify:
+    lda WorldIndex
+    ora RegionIndex
+    bne @hp
+    ldy ObjType,x
+    cpy #<EN_TYPES
+    bcs @hp
+    lda EnKind,y
+    beq @hp
+    sta td_en_kind,x
+    lda EnLook,y
+    sta td_en_look,x
+    lda td_en_kind,x
+    rts
+@hp:
     lda ObjHP,x
     beq @none
     cmp #4
     bcc @slime
-    lda #KIND_BRUTE
-    rts
+    lda #<LOOK_GOBLIN
+    sta td_en_look,x
+    lda #K_WALKER
+    bne @set
 @slime:
-    lda #KIND_SLIME
+    lda #<LOOK_SLIME
+    sta td_en_look,x
+    lda #K_SLIME
+@set:
+    sta td_en_kind,x
     rts
 @none:
-    lda #KIND_NONE
+    lda #K_NONE
+    sta td_en_kind,x
     rts
 
 ; ---------------------------------------------------------------- per frame
 EnemyUpdate:
+    jsr ProjUpdate
     ldx #5
 @l: stx td_npc_i
     lda ObjActive,x
@@ -145,14 +190,21 @@ EnemyUpdate:
 :   lda td_en_hit,x
     beq :+
     dec td_en_hit,x
-:   jsr Kind
-    cmp #KIND_SLIME
-    bne :+
-    jsr SlimeAI
-    jmp @hits
-:   jsr BruteAI
-@hits:
+:   lda td_en_kind,x
+    asl a
+    tay
+    lda AiTab - 2,y
+    sta ptr
+    lda AiTab - 1,y
+    sta ptr + 1
+    jsr @call
     ldx td_npc_i
+    lda td_en_st,x          ; underground: can't hit or be hit
+    bpl @hits
+    lda td_en_kind,x
+    cmp #K_BURROW
+    beq @next
+@hits:
     jsr SwordCheck
     ldx td_npc_i
     lda td_en_dead,x
@@ -163,6 +215,10 @@ EnemyUpdate:
     dex
     bpl @l
     rts
+@call:
+    jmp (ptr)
+
+AiTab:  .word SlimeAI, WalkerAI, ShooterAI, FlyerAI, CrawlerAI, SpiderAI, BurrowAI
 
 ; Slime: sits, then hops a short way, mostly toward Link.
 SlimeAI:
@@ -204,12 +260,14 @@ Turn:
     and #1
     ora tmp0
     sta td_npc_dir,x
+    sta td_npc_face,x
     rts
 
-; Brute: walks steadily, turns toward Link now and then, turns away from walls.
-BruteAI:
+; Walker: walks steadily, turns toward Link now and then, turns away from walls.
+WalkerAI:
     dec td_npc_t,x
-    bne @move
+    bne WalkMove
+WalkPick:
     lda FrameCount
     eor ObjX,x
     and #3
@@ -223,17 +281,327 @@ BruteAI:
     and #3
 @set:
     sta td_npc_dir,x
+    sta td_npc_face,x
     lda FrameCount
     and #$1F
     ora #$20
     sta td_npc_t,x
-@move:
+WalkMove:
     lda FrameCount
     and #3
     beq @r                  ; 3 px every 4 frames
     lda td_npc_dir,x
+    bmi @r
     jsr Step
     bcs Turn
+@r: rts
+
+; Shooter: a walker that now and then stops, turns to Link and throws.
+ShooterAI:
+    lda td_en_st,x
+    beq @walk
+    dec td_en_st,x          ; winding up, standing still
+    bne @r
+    jmp Fire
+@walk:
+    dec td_npc_t,x
+    bne WalkMove
+    lda FrameCount
+    eor ObjX,x
+    and #2
+    beq WalkPick
+    jsr TowardLink
+    sta td_npc_dir,x
+    sta td_npc_face,x
+    lda #20
+    sta td_en_st,x
+    lda #40                 ; then walk on for a while
+    sta td_npc_t,x
+@r: rts
+
+; X = slot: throw this type's projectile the way the enemy faces (if a slot is free).
+Fire:
+    ldy #NPROJ - 1
+:   lda td_pr_k,y
+    beq @free
+    dey
+    bpl :-
+    rts
+@free:
+    sty tmp4
+    ldy ObjType,x
+    lda EnProj,y
+    sta tmp3
+    ldy tmp4
+    clc
+    adc #1
+    sta td_pr_k,y
+    txa
+    sta td_pr_src,y
+    lda ObjX,x
+    clc
+    adc #4
+    sta td_pr_x,y
+    lda td_npc_y,x
+    sta td_pr_y,y
+    lda #90
+    sta td_pr_t,y
+    lda #0
+    sta td_pr_dx,y
+    sta td_pr_dy,y
+    lda #2                  ; speed
+    ldx tmp3
+    cpx #PK_SPEAR
+    bne :+
+    lda #3
+:   sta tmp2
+    ldx td_npc_i
+    lda td_npc_face,x
+    lsr a                   ; C = up / right
+    bne @h
+    lda tmp2
+    bcc :+
+    eor #$FF
+    adc #0                  ; C=1: -speed
+:   sta td_pr_dy,y
+    rts
+@h: lda tmp2
+    bcs :+
+    eor #$FF
+    sec
+    adc #0
+:   sta td_pr_dx,y
+    rts
+
+; Flyer: flutters on diagonals over everything, now toward Link, now off at a slant,
+; resting now and then. td_npc_dir bit 0: x going left, bit 1: y going up; $FF resting.
+FlyerAI:
+    dec td_npc_t,x
+    bne @move
+    lda FrameCount
+    eor ObjX,x
+    and #3
+    bne :+
+    lda #$FF
+    sta td_npc_dir,x
+    lda #24
+    sta td_npc_t,x
+    rts
+:   lda #0
+    sta tmp0
+    lda td_px
+    cmp ObjX,x
+    bcs :+
+    inc tmp0
+:   lda td_py
+    cmp td_npc_y,x
+    bcs :+
+    lda tmp0
+    ora #2
+    sta tmp0
+:   lda FrameCount
+    and #4
+    beq :+
+    lda tmp0                ; half the time veer off on the other diagonal
+    eor #1
+    sta tmp0
+:   lda tmp0
+    sta td_npc_dir,x
+    lda FrameCount
+    and #$1F
+    ora #$18
+    sta td_npc_t,x
+    rts
+@move:
+    lda td_npc_dir,x
+    bmi @r
+    lda FrameCount
+    and #3
+    beq @r
+    lda td_npc_dir,x
+    lsr a
+    bcs @left
+    lda ObjX,x
+    cmp #ROOM_W_PX
+    bcs @fx
+    inc ObjX,x
+    jmp @y
+@left:
+    lda ObjX,x
+    beq @fx
+    dec ObjX,x
+    jmp @y
+@fx:
+    lda td_npc_dir,x
+    eor #1
+    sta td_npc_dir,x
+@y: lda td_npc_dir,x
+    and #2
+    bne @up
+    lda td_npc_y,x
+    cmp #ROOM_H_PX
+    bcs @fy
+    inc td_npc_y,x
+    rts
+@up:
+    lda td_npc_y,x
+    beq @fy
+    dec td_npc_y,x
+    rts
+@fy:
+    lda td_npc_dir,x
+    eor #2
+    sta td_npc_dir,x
+@r: rts
+
+; Crawler: creeps in straight lines, turning at walls and now and then on its own.
+CrawlerAI:
+    lda td_npc_dir,x
+    bpl :+
+    jsr TowardLink
+    sta td_npc_dir,x
+:   dec td_npc_t,x
+    bne :+
+    lda FrameCount
+    eor ObjX,x
+    lsr a
+    and #3
+    sta td_npc_dir,x
+    lda FrameCount
+    and #$3F
+    ora #$40
+    sta td_npc_t,x
+:   lda FrameCount
+    and #1
+    beq @r
+    lda td_npc_dir,x
+    jsr Step
+    bcc @r
+    jmp Turn
+@r: rts
+
+; Spider: drops on its thread to Link's row, waits, climbs back to the top, drifts over
+; Link's column and drops again. td_en_st: 0 dropping, 1 waiting, 2 climbing, 3 drifting.
+SpiderAI:
+    lda td_en_st,x
+    beq @down
+    cmp #2
+    beq @up
+    bcs @drift
+    dec td_npc_t,x          ; 1: waiting
+    bne @r
+    lda #2
+    sta td_en_st,x
+    rts
+@down:
+    lda td_npc_y,x
+    cmp td_py
+    bcs @stop
+    cmp #ROOM_H_PX
+    bcs @stop
+    inc td_npc_y,x
+    lda FrameCount
+    and #1
+    beq @r
+    inc td_npc_y,x
+    rts
+@stop:
+    lda #1
+    sta td_en_st,x
+    lda #40
+    sta td_npc_t,x
+    rts
+@up:
+    lda FrameCount
+    and #1
+    beq @r
+    lda td_npc_y,x
+    cmp #2
+    bcc :+
+    dec td_npc_y,x
+    rts
+:   lda #3
+    sta td_en_st,x
+    lda #48
+    sta td_npc_t,x
+    rts
+@drift:
+    dec td_npc_t,x
+    bne :+
+    lda #0
+    sta td_en_st,x
+    rts
+:   lda FrameCount
+    and #1
+    beq @r
+    lda td_px
+    cmp ObjX,x
+    beq @r
+    bcc :+
+    inc ObjX,x
+    rts
+:   dec ObjX,x
+@r: rts
+
+; Burrower: underground (hidden, harmless) for a while, then surfaces beside Link, creeps
+; after him and sinks again. td_en_st: HIDDEN, or frames left of surfacing (0 = up).
+BurrowAI:
+    dec td_npc_t,x
+    bne @act
+    lda td_en_st,x
+    bmi @surface
+    lda #HIDDEN             ; sink
+    sta td_en_st,x
+    lda FrameCount
+    and #$3F
+    ora #$40
+    sta td_npc_t,x
+    rts
+@surface:
+    lda #1                  ; if no spot is free, try again next frame
+    sta td_npc_t,x
+    lda FrameCount
+    and #$10
+    beq @west
+    lda td_px
+    clc
+    adc #32
+    bcs @r
+    cmp #ROOM_W_PX
+    bcs @r
+    bcc @spot
+@west:
+    lda td_px
+    sec
+    sbc #32
+    bcc @r
+@spot:
+    sta tmp2
+    ldy td_py
+    jsr HitboxAt
+    ldx td_npc_i
+    bcs @r
+    lda tmp2
+    sta ObjX,x
+    lda td_py
+    sta td_npc_y,x
+    lda #16
+    sta td_en_st,x
+    lda #120
+    sta td_npc_t,x
+    rts
+@act:
+    lda td_en_st,x
+    bmi @r
+    beq :+
+    dec td_en_st,x          ; still coming up
+    rts
+:   lda FrameCount
+    and #3
+    bne @r
+    jsr TowardLink
+    sta td_npc_face,x
+    jsr Step
 @r: rts
 
 ; X = slot -> A = direction (0 down, 1 up, 2 left, 3 right) toward Link, longer axis first
@@ -305,6 +673,138 @@ Step:
 
 DirDX:  .byte 0, 0, $FF, 1
 DirDY:  .byte 1, $FF, 0, 0
+
+; ---------------------------------------------------------------- projectiles
+; Rocks, fire, axes and spears fly straight until they leave the room, hit a wall or time
+; out. Link's shield stops rocks and spears coming at his face (as long as he isn't
+; swinging); fire and axes get through. They hurt by the thrower's damage class.
+ProjUpdate:
+    lda td_cmask
+    pha
+    lda #2                  ; only what blocks a hop (walls, trees) stops them: not water
+    sta td_cmask
+    ldx #NPROJ - 1
+@l: stx td_npc_i
+    lda td_pr_k,x
+    beq @next
+    dec td_pr_t,x
+    beq @kill
+    lda td_pr_x,x
+    clc
+    adc td_pr_dx,x
+    cmp #ROOM_W_PX + 8      ; also catches going off the left edge (wraps)
+    bcs @kill
+    sta td_pr_x,x
+    lda td_pr_y,x
+    clc
+    adc td_pr_dy,x
+    cmp #ROOM_H_PX + 8
+    bcs @kill
+    sta td_pr_y,x
+    clc
+    adc #8
+    tay
+    lda td_pr_x,x
+    clc
+    adc #4
+    jsr IsSolid
+    ldx td_npc_i
+    bcs @kill
+    jsr ProjTouch
+    jmp @next
+@kill:
+    lda #0
+    sta td_pr_k,x
+@next:
+    ldx td_npc_i
+    dex
+    bpl @l
+    pla
+    sta td_cmask
+    rts
+
+; X = projectile: hit Link?
+ProjTouch:
+    lda Invincible
+    ora td_kb
+    ora td_hop
+    bne @r
+    lda td_pr_x,x
+    clc
+    adc #1
+    sta bx0
+    adc #6
+    sta bx1
+    lda td_pr_y,x
+    clc
+    adc #4
+    sta by0
+    adc #8
+    sta by1
+    jsr LinkBox
+    jsr Overlap
+    bcc @r
+    ldx td_npc_i
+    jsr ProjDir
+    sta tmp4
+    lda td_pr_k,x
+    cmp #PK_FIRE + 1
+    beq @hurt
+    cmp #PK_AXE + 1
+    beq @hurt
+    lda td_atk              ; shield: facing the projectile, not swinging
+    bne @hurt
+    lda tmp4
+    eor #1
+    cmp td_dir
+    bne @hurt
+    lda #0                  ; blocked
+    sta td_pr_k,x
+    rts
+@hurt:
+    lda #0
+    sta td_pr_k,x
+    sta Knocked
+    lda td_pr_src,x
+    tax
+    jsr ORIG_HURT
+    bcc @r
+    lda tmp4
+    sta td_kbdir
+    lda #KB_TIME
+    sta td_kb
+@r: rts
+
+; X = projectile -> A = the way it flies (0 down, 1 up, 2 left, 3 right)
+ProjDir:
+    lda td_pr_dx,x
+    beq @v
+    bmi :+
+    lda #3
+    rts
+:   lda #2
+    rts
+@v: lda td_pr_dy,x
+    bmi :+
+    lda #0
+    rts
+:   lda #1
+    rts
+
+; Link's body for contact checks: A = x0, tmp1 = x1, tmp2 = y0, tmp3 = y1
+LinkBox:
+    lda td_py
+    clc
+    adc #6
+    sta tmp2
+    adc #9
+    sta tmp3
+    lda td_px
+    clc
+    adc #12
+    sta tmp1
+    sbc #7                  ; C=0 here: px + 4
+    rts
 
 ; ---------------------------------------------------------------- combat
 ; Enemy X's body: bx0..bx1, by0..by1
@@ -512,63 +1012,229 @@ LinkHurtStep:
 @r: clc
     rts
 ; ---------------------------------------------------------------- drawing
+; Each enemy is a 16x16 frame from its design (tools/enemies.py): two 8x16 sprites.
+; Four-frame designs: front / back (flipped every 8 frames while walking), side 0 / 1 (drawn
+; facing left). Two-frame designs animate on their own.
 EnemyDraw:
+    jsr ProjDraw
     ldx #5
 @l: stx td_npc_i
     lda ObjActive,x
-    beq @next
+    bne :+
+    jmp @next
+:
     lda td_npc_y,x
     clc
     adc #PF_Y - 1
     sta tmp0
+    lda #0
+    sta tmp4                ; flip
     lda td_en_dead,x
     beq :+
-    lda #MS_PUFF * 4
-    ldx #EN_PAL
+    ldy #<LOOK_PUFF
+    lda LookTile,y
+    sta tmp1
+    lda LookPal,y
+    sta tmp2
     jmp @put
-:   jsr Kind
-    cmp #KIND_SLIME
-    bne @brute
-    lda td_npc_dir,x        ; hopping: squashed frame
-    bmi :+
-    lda #(MS_SLIME + 1) * 4
-    bne @pal
-:   lda #MS_SLIME * 4
-    bne @pal
-@brute:
-    lda FrameCount
-    lsr a
-    lsr a
-    lsr a
-    and #1
-    clc
-    adc #MS_BRUTE
+:   lda td_en_kind,x
+    cmp #K_BURROW
+    bne :+
+    lda td_en_st,x
+    bmi @next               ; underground
+:   ldy td_en_look,x
+    lda LookTile,y
+    sta tmp1
+    lda LookPal,y
+    sta tmp2
+    lda LookFrames,y
+    cmp #4
+    beq @four
+    jsr Frame2
+    jmp @addf
+@four:
+    lda td_npc_face,x
+    cmp #2
+    bcs @side
     asl a
     asl a
-@pal:
+    asl a                   ; front 0, back 8
     pha
+    lda td_npc_dir,x
+    bmi :+                  ; standing still
+    lda FrameCount
+    and #8
+    asl a
+    asl a
+    asl a
+    sta tmp4
+:   pla
+    jmp @addf
+@side:
+    lsr a                   ; C: facing right
+    bcc :+
+    lda #$40
+    sta tmp4
+:   lda FrameCount
+    lsr a
+    lsr a
+    and #8
+    clc
+    adc #16
+@addf:
+    clc
+    adc tmp1
+    sta tmp1
     lda td_en_hit,x         ; flash while hurt
     and #2
-    lsr a
-    eor #EN_PAL
-    tax
-    pla
+    beq @put
+    lda tmp2
+    eor #1
+    sta tmp2
 @put:
-    sta tmp1
-    stx tmp4
-    ldx td_npc_i
-    ldy ObjX,x
-    ldx tmp4
-    jsr PutSprite
+    lda tmp2
+    ora tmp4
+    sta tmp2
     ldx td_npc_i
     lda ObjX,x
-    clc
-    adc #8
-    tay
+    sta tmp4
+    jsr Put16
+@next:
+    ldx td_npc_i
+    dex
+    bmi :+
+    jmp @l
+:   rts
+
+; X = slot, two-frame design -> A = 0 or 8 (frame offset)
+Frame2:
+    lda td_en_kind,x
+    cmp #K_SLIME
+    bne :+
+    lda td_npc_dir,x        ; hopping: squashed
+    bmi @f0
+    bpl @f1
+:   cmp #K_BURROW
+    bne :+
+    lda td_en_st,x          ; coming up: head only
+    bne @f0
+    beq @f1
+:   cmp #K_FLYER
+    bne :+
+    lda td_npc_dir,x        ; resting: wings down
+    bmi @f1
+    lda FrameCount
+    and #4
+    asl a
+    rts
+:   lda FrameCount
+    lsr a
+    and #8
+    rts
+@f0:
+    lda #0
+    rts
+@f1:
+    lda #8
+    rts
+
+; 16x16 frame: tiles tmp1 (left column), tmp1+2 (right), at x tmp4, y tmp0, attributes tmp2
+; (bit $40: mirrored, the columns swap).
+Put16:
+    lda tmp2
+    and #$40
+    beq @n
     lda tmp1
     clc
     adc #2
-    ldx tmp4
+    sta bx0                 ; left column
+    lda tmp1
+    sta bx1                 ; right column
+    jmp @go
+@n: lda tmp1
+    sta bx0
+    clc
+    adc #2
+    sta bx1
+@go:
+    lda bx0
+    ldy tmp4
+    ldx tmp2
+    jsr PutSprite
+    lda tmp4
+    clc
+    adc #8
+    tay
+    lda bx1
+    ldx tmp2
+    jmp PutSprite
+
+; Projectiles: one 8x16 sprite (rock, fire, spinning axe, upright spear), or two for a
+; spear flying sideways.
+ProjDraw:
+    ldx #NPROJ - 1
+@l: stx td_npc_i
+    lda td_pr_k,x
+    beq @next
+    lda td_pr_y,x
+    clc
+    adc #PF_Y - 1
+    sta tmp0
+    ldy td_pr_k,x
+    dey
+    lda ProjTile,y
+    sta tmp1
+    lda #1                  ; grey
+    sta tmp2
+    cpy #PK_FIRE
+    bne :+
+    lda #2                  ; red
+    sta tmp2
+:   cpy #PK_AXE
+    bne @spear
+    lda FrameCount          ; spin: two frames, flipped every other turn
+    and #4
+    beq :+
+    lda #<PROJ_AXE1
+    sta tmp1
+:   lda FrameCount
+    and #8
+    asl a
+    asl a
+    asl a
+    asl a
+    ora tmp2
+    sta tmp2
+    jmp @one
+@spear:
+    cpy #PK_SPEAR
+    bne @one
+    lda td_pr_dx,x
+    beq @vert
+    bmi :+                  ; drawn pointing left
+    lda tmp2
+    ora #$40
+    sta tmp2
+:   lda #<PROJ_SPEAR_H
+    sta tmp1
+    lda td_pr_x,x
+    sec
+    sbc #4
+    bcs :+
+    lda #0
+:   sta tmp4
+    jsr Put16
+    jmp @next
+@vert:
+    lda td_pr_dy,x          ; drawn pointing up
+    bmi @one
+    lda tmp2
+    ora #$80
+    sta tmp2
+@one:
+    ldy td_pr_x,x
+    lda tmp1
+    ldx tmp2
     jsr PutSprite
 @next:
     ldx td_npc_i

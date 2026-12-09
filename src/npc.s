@@ -47,6 +47,12 @@ NpcSpawnRoom:
     sta td_far
     lda #>ORIG_SPAWN
     sta td_far+1
+    lda td_room
+    sta td_npc_i            ; page to spawn from
+    lda RegionIndex         ; field battles: a page holds only one or two of the area's
+    bne @page               ; enemies, so a top-down room gets the whole area's (up to 6)
+    sta td_npc_i
+@page:
     lda #0
     sta td_col
 @col:
@@ -60,7 +66,7 @@ NpcSpawnRoom:
     beq @place              ; all slots full
 @free:
     stx $10
-    lda td_room
+    lda td_npc_i
     sta $00
     lda td_col
     sta $01
@@ -72,6 +78,12 @@ NpcSpawnRoom:
     lda td_col
     cmp #16
     bne @col
+    lda RegionIndex
+    bne @place
+    inc td_npc_i
+    lda td_npc_i
+    cmp #4
+    bcc @page
 @place:
     lda RegionIndex
     cmp #1

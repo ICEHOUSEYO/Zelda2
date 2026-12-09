@@ -1,0 +1,143 @@
+# Every west Hyrule battle type (area, terrain $0563): enemies spawn, act and draw.
+240
+60 START
+30
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+30
+8 A
+8
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+40
+8 START
+until 736 b
+until 736 b
+200 RIGHT
+200 RIGHT
+until 736 6 3000 RIGHT
+until 736 b 600
+4
+save arena
+load arena
+poke 563 4
+poke 561 1d
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+poke 774 ff
+90
+shot a1d_0
+poke 774 ff
+180
+shot a1d_1
+peek 561 736 7fc0 7fc1 7fc2 7fc3 7fc4 7fc5
+load arena
+poke 563 4
+poke 561 1e
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+poke 774 ff
+90
+shot a1e_0
+poke 774 ff
+180
+shot a1e_1
+peek 561 736 7fc0 7fc1 7fc2 7fc3 7fc4 7fc5
+load arena
+poke 563 5
+poke 561 22
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+poke 774 ff
+90
+shot a22_0
+poke 774 ff
+180
+shot a22_1
+peek 561 736 7fc0 7fc1 7fc2 7fc3 7fc4 7fc5
+load arena
+poke 563 5
+poke 561 23
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+poke 774 ff
+90
+shot a23_0
+poke 774 ff
+180
+shot a23_1
+peek 561 736 7fc0 7fc1 7fc2 7fc3 7fc4 7fc5
+load arena
+poke 563 6
+poke 561 27
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+poke 774 ff
+90
+shot a27_0
+poke 774 ff
+180
+shot a27_1
+peek 561 736 7fc0 7fc1 7fc2 7fc3 7fc4 7fc5
+load arena
+poke 563 6
+poke 561 28
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+poke 774 ff
+90
+shot a28_0
+poke 774 ff
+180
+shot a28_1
+peek 561 736 7fc0 7fc1 7fc2 7fc3 7fc4 7fc5
+load arena
+poke 563 7
+poke 561 2f
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+poke 774 ff
+90
+shot a2f_0
+poke 774 ff
+180
+shot a2f_1
+peek 561 736 7fc0 7fc1 7fc2 7fc3 7fc4 7fc5
+load arena
+poke 563 8
+poke 561 34
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 7a0c 0
+poke 774 ff
+90
+shot a34_0
+poke 774 ff
+180
+shot a34_1
+peek 561 736 7fc0 7fc1 7fc2 7fc3 7fc4 7fc5

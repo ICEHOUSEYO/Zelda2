@@ -49,6 +49,7 @@ screenshots to `build/test/`.
 | `maps/*.txt` | Room designs as text (legend in the file), compiled by `tools/maps.py` |
 | `tools/gfx.py` | Original pixel art for top-down Link, sword and tiles, as text grids |
 | `tools/people.py` | Townspeople designs (and `preview` to render them next to Link) |
+| `tools/enemies.py` | Enemy designs, projectiles, and each enemy type's behaviour and look |
 | `tools/tilesets.py` | Tilesets: metatiles per region, CHR banks, palettes |
 | `tools/build.py` | Build: expand ROM, assemble, link, splice patches, write ROM and BPS |
 | `tools/run.mjs` | Headless test emulator: input scripts, screenshots, RAM watch, code/data log, traces |
@@ -61,6 +62,11 @@ Link is the overworld Link: his four overworld frames are copied at build time f
 ROM (so the patch only points at them), with new sword poses drawn to match. Town backgrounds
 (house fronts, walls, roofs, stone) and field arenas (trees, rocks, sand, swamp...) are built
 the same way, from the original town and overworld tiles in your ROM.
+
+Enemies are new 16x16 top-down sprites (`tools/enemies.py`): slimes, beetles, goblins,
+knights, spitters, bats, spiders, sandworms and floating eyes, plus their rocks, axes and
+spears. Each original enemy type gets one of eight behaviours (hop, walk, throw, flutter,
+crawl, drop on a thread, burrow) and keeps its original hit points, damage and XP.
 
 Townspeople are new 8x16 sprites at the overworld Link's scale (`tools/people.py`): nine
 designs with side, back and front frames. Each townsperson type keeps the look it has in the
@@ -85,8 +91,8 @@ woman, the wise man and the soldier are still recognisable. Other new art is ori
    (left for later: the other towns' own room designs, healing-lady houses tested end to end)
 4. Enemies and battles (in progress): ~~encounter arenas spawn their enemies~~, ~~sword damage,
    contact damage and XP with the original numbers~~, ~~knockback and invincibility~~,
-   ~~game over~~; two generic behaviours so far (a hopping slime, a walking brute, picked by
-   hit points). Still to do: AI and art for each enemy type, projectiles, item drops (every
-   6th kill), enemies in palaces
+   ~~game over~~, ~~a behaviour and new art for every west Hyrule enemy type~~, ~~thrown rocks,
+   axes and spears (the shield blocks rocks and spears)~~. Still to do: item drops (every 6th
+   kill), east Hyrule's types, enemies in palaces, bosses
 5. Palaces: top-down dungeon maps with locked doors, keys, items and bosses. Elevators become stairs, and Downthrust breaks floor blocks.
 6. Graphics and polish: top-down sprites for every character, tilesets per region, balance

@@ -36,6 +36,9 @@ PALSETS = {
     'field': [0x0F, 0x30, 0x12, 0x16,  0x0F, 0x30, 0x29, 0x19,  0x0F, 0x30, 0x28, 0x17,  0x0F, 0x30, 0x36, 0x21,
               0x0F, 0x18, 0x36, 0x2A,  0x0F, 0x30, 0x10, 0x00,  0x0F, 0x16, 0x36, 0x12,  0x0F, 0x16, 0x27, 0x30],
 }
+import enemies as _en
+for _k in ('field', 'palace'):
+    PALSETS[_k] = PALSETS[_k][:24] + _en.SPRITE_PALS
 PALSET_ORDER = ['town', 'palace', 'field']          # td_pal values (maps.py PALETTES)
 PALSET_TILESET = {'town': 'town', 'palace': 'palace', 'field': 'field'}
 
@@ -437,7 +440,15 @@ def chr_banks(rom_path):
     """24 KB for CHR 4 KB banks 26-31: sprites + background for each tileset."""
     spr = gfx.build(rom_path)[:0x1000]
     ts = build(rom_path)
-    return b''.join(spr + ts[name][0] for name in ('town', 'field', 'palace'))
+    # fields and palaces have no townspeople: their sprite bank holds the enemies there
+    import enemies
+    en = bytearray(spr)
+    tl, _, _, end = enemies.tiles(gfx.PEOPLE_TILE)
+    en[gfx.PEOPLE_TILE * 16:end * 16] = bytes((end - gfx.PEOPLE_TILE) * 16)
+    for t, g in tl.items():
+        en[t * 16:(t + 1) * 16] = gfx.tile_bytes(g, 0, 0)
+    sprs = {'town': spr, 'field': bytes(en), 'palace': bytes(en)}
+    return b''.join(sprs[name] + ts[name][0] for name in ('town', 'field', 'palace'))
 
 
 def write_inc(rom_path, path):
@@ -468,6 +479,8 @@ def write_inc(rom_path, path):
     lines.append('FIGURES = %d' % len(people.FIGURE_DESIGN))
     lines.append('DesignTile: .byte ' + ','.join('%d' % (gfx.PEOPLE_TILE + 8 * d) for d in range(len(people.DESIGNS))))
     lines.append('DesignPal: .byte ' + ','.join('%d' % people.PAL[p] for _, p, _ in people.DESIGNS))
+    import enemies
+    enemies.write_inc(lines, gfx.PEOPLE_TILE)
     open(path, 'w').write('\n'.join(lines) + '\n')
 
 

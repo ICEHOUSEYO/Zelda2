@@ -131,3 +131,18 @@ Font in BG tiles `$D0-$FF`: digits `$D0`, letters `A=$DA`, blank `$F4`. The town
 - Townspeople: in towns `$6DD5[type]` is the figure's frame offset into bank 3 `$95D4`
   (figure = value/4): 0-1 woman, 2-3 woman (alt), 4-5 stout man, 6-7 old woman, 8-9 wise man,
   10 stout man, 11-12 young man, 13-14 child, 15-16 large woman, 17 soldier.
+
+## Encounter areas and enemy lists (west Hyrule)
+
+- Encounter area by terrain (`$8409` in the overworld bank, low 6 bits = area; two per terrain):
+  desert `$1D/$1E`, grass `$22/$23`, forest `$27/$28`, swamp `$2F/$30`, graveyard `$34/$35`,
+  road `$39/$3A`, lava `$3B/$3C`; mountain and water have none (`$F4`).
+- An area's enemy list is in WRAM at `($D6)`: length byte, then 2 bytes per enemy. Byte 1:
+  y row (bits 4-6), column (bits 0-3), bit 7 = already spawned. Byte 2: type (bits 0-5),
+  page (bits 6-7). One or two enemies per page.
+- Types seen (type: hit points, where): `$04` 3 desert, `$05` 3 grass (slime), `$06` 8
+  graveyard, `$0C` 2 desert, `$0D` 3 / `$0E` 4 forest (spiders on threads), `$11`/`$12` 4
+  swamp, `$14` 4 forest, `$16` 18 forest, `$18` 24 graveyard (axe thrower), `$19` 12 grass,
+  `$1B` 18 / `$1C` 4 desert, `$1D`/`$1E` 3 forest and swamp, `$1F` 4 grass, `$20` 8 desert,
+  `$21` 0 / `$22` 2 grass. Road areas only hold type `$01` (no enemies).
+- WRAM `$7FC0-$7FFD` is never touched in any test run; the enemy code uses `$7FC0-$7FE6`.
