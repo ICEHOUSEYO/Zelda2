@@ -778,6 +778,25 @@ SPEAR_H = """
 ................
 ................
 """
+CRYSTAL = """
+...11...
+..1331..
+..1331..
+.133321.
+.133221.
+13332221
+13322221
+13322221
+13322221
+13322221
+.132221.
+.132221.
+..1221..
+..1221..
+...11...
+........
+"""
+
 JAR = """
 ........
 ........
@@ -888,7 +907,7 @@ TREASURE = """
 """
 PROJECTILES = [('rock', ROCK), ('fire', FIRE), ('axe0', AXE0), ('axe1', AXE1), ('spear_v', SPEAR_V),
                ('jar', JAR), ('bag', BAG), ('key', KEY), ('candle', CANDLE), ('fairy', FAIRY),
-               ('treasure', TREASURE)]
+               ('treasure', TREASURE), ('crystal', CRYSTAL)]
 PROJ_KINDS = {'rock': 0, 'fire': 1, 'axe': 2, 'spear': 3}
 
 # behaviours (src/enemy.s)
@@ -1025,7 +1044,7 @@ def write_inc(lines, base):
     lines.append('PROJ_AXE1 = %d' % pbase['axe1'])
     lines.append('ITEM_JAR = %d' % pbase['jar'])
     lines.append('ITEM_BAG = %d' % pbase['bag'])
-    for k in ('key', 'candle', 'fairy', 'treasure'):
+    for k in ('key', 'candle', 'fairy', 'treasure', 'crystal'):
         lines.append('ITEM_%s = %d' % (k.upper(), pbase[k]))
     lines.append('PROJ_SPEAR_H = %d' % pbase['spear_h'])
     assert end <= 256, end

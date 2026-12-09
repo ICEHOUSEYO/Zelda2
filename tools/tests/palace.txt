@@ -1,4 +1,4 @@
-# Parapa palace: stairs down, a locked door with a key, sword-breakable blocks, the candle.
+# Parapa palace: stairs down, a locked door with a key, sword-breakable blocks, the candle, the crystal statue.
 # Every west Hyrule battle type (area, terrain $0563): enemies spawn, act and draw.
 240
 60 START
@@ -127,3 +127,21 @@ peek 7a00 7a01
 30 DOWN
 peek 7a00 7a01 7a05 785 7fee eb
 shot i3
+load pal
+poke 561 d
+poke 75c 37
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 794 1
+120
+peek 561 7a05 7a00 7a01 7afa 7afb 794
+shot c0
+poke 774 ff
+poke 7a00 20
+poke 7a01 58
+120 RIGHT
+peek 7a00 7a01 7afa 794 70c 70d 755 756 78c 78d 78e
+shot c1
+60
+shot c2

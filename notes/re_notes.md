@@ -164,3 +164,10 @@ Font in BG tiles `$D0-$FF`: digits `$D0`, letters `A=$DA`, blank `$F4`. The town
 - Region 3 HP: $21 = 48 (Horsehead, area $0D page 1), $18/$1E = 16 (Iron Knuckles), $1F = 8 (Stalfos),
   $04 = 4, $0B/$0C = 2, $06/$0E = 250 and $05 = 255 (can't be killed), $00/$14 = 0.
 - Palace BG palettes: 0F 00 10 30 / 0F 00 16 30 / 0F 3C 1C 0C.
+- Object update table (WRAM $6D8D) in region 3: $14 crystal statue $9AD4, $21 Horsehead $BAC3,
+  $18 $9C8C, $1E $BA57, $1F $965A, $0B $9EC1, $04 $DA0C, $0C $BCBC (bank 4).
+- Crystal statue ($14, bank 4 $9AEB): needs $0794 (crystals carried) and Link touching it. Then
+  dec $0794, $EF=8, $EB=$80, $078C[1 + $056C (+2 + world if world > 0)] = flag (palace done);
+  the crystal descends to y $62; $070C/$070D = $FF (refill); XP gain $0755/56 = next level
+  ($0770/71) - XP ($0775/76); its list entry ($D6),($BC,x)+1 = $D5 (page 3, type $15 = placed);
+  $C295 clears page 3's flag.

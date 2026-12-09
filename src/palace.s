@@ -20,6 +20,9 @@ PageFlag    = $C2A6     ; X = page -> A nonzero while its item / door is still t
 PageClear   = $C295     ; X = page: taken / opened
 PAL_PALACE_ = 1         ; td_pal of palace areas
 MT_FLOOR    = 139       ; tools/tilesets.py PALACE: paving
+MT_CRYSTAL  = 140       ; crystal statue
+Crystals    = $0794     ; crystals Link carries
+ObjListIdx  = $BC       ; object's index in the enemy list
 SOLID_BREAK = 4
 SOLID_DOOR  = 8
 SOLID_DOWN  = $10
@@ -168,6 +171,9 @@ PalaceStep:
 :   lda td_opening
     beq :+
     jmp Opening
+:   jsr CrystalStep
+    bcc :+
+    rts
 :   lda td_px               ; stairs under his feet
     clc
     adc #8
@@ -403,6 +409,132 @@ SetMeta:
     lda #2
     sta td_buf + 2,y
     rts
+
+; ---------------------------------------------------------------- the crystal statue
+; The original's type $14 (bank 4 $9AEB): Link touches the statue holding a crystal ($0794): it
+; goes in, the palace is marked done ($078C + world offset + 1 + $056C), life and magic refill and
+; Link gets the XP for his next level. Its enemy-list entry becomes type $15 (placed) and page 3's
+; flag is cleared. NpcSpawnRoom calls CrystalFind before the room's enemies are placed.
+CrystalFind:
+    lda #0
+    sta td_crys
+    lda td_pal
+    cmp #PAL_PALACE_
+    bne @r
+    ldx #5
+@l: lda ObjActive,x
+    beq @next
+    lda ObjType,x
+    cmp #$14
+    beq @found
+    cmp #$15
+    beq @found
+@next:
+    dex
+    bpl @l
+@r: rts
+@found:
+    sta td_crys
+    lda ObjListIdx,x
+    sta td_crys_i
+    rts
+
+CrystalStep:                ; from PalaceStep: C=1 if the statue took the crystal
+    lda td_crys
+    cmp #$14
+    bne @no
+    lda Crystals
+    beq @no
+    ldy td_dir              ; the tile just ahead
+    lda td_px
+    clc
+    adc AheadX,y
+    sta tmp2
+    lda td_py
+    clc
+    adc AheadY,y
+    cmp #PF_ROWS * 16
+    bcs @no
+    tay
+    lda tmp2
+    jsr TileAt
+    cmp #MT_CRYSTAL
+    beq :+
+@no:
+    clc
+    rts
+:   lda #$15
+    sta td_crys
+    dec Crystals
+    lda #8
+    sta $EF
+    lda #$80
+    sta SndReq3
+    lda WorldIndex
+    beq :+
+    clc
+    adc #2
+:   sec
+    adc $056C
+    tay
+    sta $078C,y
+    lda #$FF                ; refill
+    sta $070C
+    sta $070D
+    lda $0771               ; the XP for the next level
+    sec
+    sbc $0776
+    sta $0756
+    lda $0770
+    sbc $0775
+    sta $0755
+    ldy td_crys_i           ; the list entry: page 3, type $15
+    iny
+    lda #$D5
+    sta ($D6),y
+    ldx #3
+    jsr PageClear
+    sec
+    rts
+
+; a placed crystal sits on top of the statue
+CrystalDraw:
+    lda td_crys
+    cmp #$15
+    bne @r
+    ldy #PF_ROWS * 16
+@l: dey                     ; the statue's top tile
+    lda td_map,y
+    cmp #MT_CRYSTAL
+    beq :+
+    cpy #0
+    bne @l
+@r: rts
+:   ldy #0                  ; first statue tile from the top
+@f: lda td_map,y
+    cmp #MT_CRYSTAL
+    beq @at
+    iny
+    cpy #PF_ROWS * 16
+    bne @f
+    rts
+@at:
+    tya
+    and #$F0
+    clc
+    adc #PF_Y - 9
+    sta tmp0
+    tya
+    asl a
+    asl a
+    asl a
+    asl a
+    clc
+    adc #12
+    tay
+    lda #<ITEM_CRYSTAL
+    ldx #3
+    jmp PutSprite
 
 ; ---------------------------------------------------------------- arriving
 ; PlaceLink: came by stairs? Put Link beside this room's stairs. C=1 if placed.

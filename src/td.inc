@@ -59,6 +59,8 @@ td_dooropen = $7AF1     ; frames a shut door stays open (a townsperson just went
 td_house    = $7AF2     ; 1 in a one-room house (areas $1C-$23): every edge leads out
 td_npc_look = $7AF3     ; 6: townsperson's design (tools/people.py)
 td_opening  = $7AF9     ; 1 while a palace door is sliding open
+td_crys     = $7AFA     ; the room's crystal statue: $14 empty, $15 crystal placed, 0 none
+td_crys_i   = $7AFB     ; its enemy-list index ($BC,x)
 ; enemies: WRAM $7FC0-$7FE6 is unused by the original (checked in every test run so far)
 td_en_kind  = $7FC0     ; 6: behaviour (tools/enemies.py KINDS)
 td_en_look  = $7FC6     ; 6: design
@@ -113,5 +115,5 @@ ORIG_SPAWN  = $D62F     ; spawn object for page $00, column $01 into slot $10 (n
 .global EN_TYPES, LOOK_PUFF, LOOK_SLIME, LOOK_GOBLIN, PROJ_AXE1, PROJ_SPEAR_H, ITEM_JAR, ITEM_BAG
 .global EnemyPlace, EnemyUpdate, EnemyDraw, HitboxAt, LinkHurtStep, KbMove
 .global CaptureItems, PalaceRoom, PlaceItems, ItemTaken, PalaceStep, SwordBlocks
-.global StairsArrive, EdgeRow, SetMeta, TileAt, ExitArea
-.global ITEM_KEY, ITEM_CANDLE, ITEM_FAIRY, ITEM_TREASURE
+.global StairsArrive, EdgeRow, SetMeta, TileAt, ExitArea, CrystalFind, CrystalDraw
+.global ITEM_KEY, ITEM_CRYSTAL, ITEM_CANDLE, ITEM_FAIRY, ITEM_TREASURE

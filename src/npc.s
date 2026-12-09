@@ -88,6 +88,7 @@ NpcSpawnRoom:
     lda RegionIndex
     cmp #1
     beq :+
+    jsr CrystalFind
     jsr EnemyPlace          ; anywhere but towns: enemies, and a palace room's items
     jmp PlaceItems
 :   ldx #5
@@ -287,6 +288,7 @@ NpcDraw:
     lda RegionIndex
     cmp #1
     beq :+
+    jsr CrystalDraw
     jmp EnemyDraw
 :   ldx #5
 @l:
