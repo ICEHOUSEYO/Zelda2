@@ -16,6 +16,11 @@ Keys        = $0793
 Inventory   = $0785     ; ,item 0-7: bit 0 = have it
 SndReq      = $EF
 SndReq3     = $EB
+Links       = $6AFC     ; area * 4: left, down, up, right (area * 4 + entry page)
+SHADOW_HP   = 64        ; Dark Link
+ObjHP       = $C2
+GP_SKIP_DOWN = $28 * 4 + 0
+GP_SKIP_UP  = $1E * 4 + 3
 PageFlag    = $C2A6     ; X = page -> A nonzero while its item / door is still there
 PageClear   = $C295     ; X = page: taken / opened
 PAL_PALACE_ = 1         ; td_pal of palace areas
@@ -83,6 +88,14 @@ PalaceRoom:
     lda td_pal
     cmp #PAL_PALACE_
     bne @r
+    lda RegionIndex         ; the Great Palace: the stairs between areas $1E and $28 skip
+    cmp #5                  ; area $21, which the original can't load here
+    bne :+
+    lda #GP_SKIP_DOWN
+    sta Links + $1E * 4 + 1
+    lda #GP_SKIP_UP
+    sta Links + $28 * 4 + 2
+:
     ldx td_room
     jsr PageFlag
     bne @r
@@ -416,7 +429,23 @@ SetMeta:
 ; Link gets the XP for his next level. Its enemy-list entry becomes type $15 (placed) and page 3's
 ; flag is cleared. NpcSpawnRoom calls CrystalFind before the room's enemies are placed.
 CrystalFind:
-    lda #0
+    lda RegionIndex         ; Dark Link: the original's set-up moves him into slot 0 and
+    cmp #5                  ; clears the slot he spawned in, which here is the same one
+    bne :++
+    ldx #5
+:   lda ObjType,x
+    cmp #$23
+    bne @nx
+    lda ObjActive,x
+    bne @nx
+    lda #1
+    sta ObjActive,x
+    lda #SHADOW_HP
+    sta ObjHP,x
+@nx:
+    dex
+    bpl :-
+:   lda #0
     sta td_crys
     lda td_pal
     cmp #PAL_PALACE_

@@ -21,6 +21,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SYM = {0x40: ',', 0x42: ',', 0x4B: '#', 0x85: ',', 0x43: '|', 0x44: '|', 0x46: 'D',
        0x49: 'S', 0x4A: 'S', 0xD1: 'S', 0x4C: 'B', 0x4E: '.', 0x83: 'L', 0x84: 'L',
        0x80: 'c', 0x81: 'c', 0xCF: 'w', 0xD0: 'w', 0xC2: ',', 0xC3: ',', 0xC4: ',', 0x47: 'F', 0x45: ','}
+# the Great Palace (region 5) has its own tiles: 4C is its brick, 49 the crumbling block,
+# 45 / 4F a bridge over the lava, C0 / C1 hanging drapes, 43 / 44 torches, C2-C6 clouds
+SYM_GREAT = {0x40: ',', 0x42: ',', 0x4C: '#', 0x88: '#', 0x46: '|', 0x47: '|', 0x82: ',',
+             0x49: 'B', 0x4A: 'S', 0x4B: 'S', 0x45: '.', 0x4F: '.', 0x4E: '.', 0x50: ',',
+             0x83: 'L', 0x84: 'L', 0x80: 'c', 0x81: 'c', 0xC0: 'w', 0xC1: 'w', 0x43: ',',
+             0x44: ',', 0xC2: ',', 0xC3: ',', 0xC4: ',', 0xC5: ',', 0xC6: ','}
+WALLS = (0x4B, 0x85)
 WALK = set('.,cF')
 
 
@@ -47,6 +54,8 @@ def room(w, page, down, up):
     side = [[w[page * 0xD0 + r * 16 + c] for c in range(16)] for r in range(13)]
     g = [[SYM.get(side[r][c], 'K' if 0xC0 <= side[r][c] <= 0xCE else '#') for c in range(16)]
          for r in range(12)]
+    if SYM is SYM_GREAT:
+        g = [[SYM.get(side[r][c], '#') for c in range(16)] for r in range(12)]
     # background columns span the corridor in side view: keep a pillar at each end only
     for c in range(16):
         r = 0
@@ -70,8 +79,8 @@ def room(w, page, down, up):
                     rr += 1
     # elevator shafts (columns 7-8): open floor = down, open ceiling = up. The stairs go
     # where the shaft meets the corridor beside it; the rest of the shaft is wall.
-    shaft_down = side[12][7] not in (0x4B, 0x85) and down
-    shaft_up = side[0][7] != 0x4B and up
+    shaft_down = side[12][7] not in WALLS and down
+    shaft_up = side[0][7] not in WALLS and up
 
     def meets(r):
         return g[r][7] in WALK and (g[r][6] in WALK or g[r][9] in WALK)
@@ -102,6 +111,9 @@ def main():
     rom, region, first, last, name = os.path.abspath(sys.argv[1]), int(sys.argv[2], 0), int(sys.argv[3], 0), \
         int(sys.argv[4], 0), sys.argv[5]
     areas = list(range(first, last + 1))
+    if region == 5:
+        global SYM, WALLS
+        SYM, WALLS = SYM_GREAT, (0x4C, 0x88)
     ws = dump(rom, region, areas)
     print('# %s: drafted by tools/palace_import.py from the side-view pages, then edited.' % name)
     print('# Legend (tools/tilesets.py PALACE): # wall  . floor  , paving  | column  S statue')

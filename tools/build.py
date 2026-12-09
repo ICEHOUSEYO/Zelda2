@@ -13,7 +13,7 @@ ROM layout after expansion (MMC1 / SKROM, 256 KB PRG + 128 KB CHR):
   PRG banks 8-14  new code/data for the top-down engine
   PRG bank  15    copy of bank 7 = the new fixed bank at $C000, with hook patches
   CHR             original 128 KB; empty 4 KB banks 26-31 hold the tilesets (tools/tilesets.py),
-                  banks 8-9 (palace 1's side-view tiles) palaces 3, 4 and 6's
+                  banks 8-11 (palaces 1 and 2's side-view tiles) the other palaces' sprites
 
 Patches are ca65 segments named P<bank>_<addr>_<maxlen> (hex), e.g. P15_FF4B_25.
 """
@@ -45,11 +45,11 @@ def main():
     # graphics
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
     import tilesets
-    gfx, gfx4 = tilesets.chr_banks(rom_path)
-    assert len(gfx) == 6 * 0x1000 and len(gfx4) == 2 * 0x1000
+    gfx, gfx4, gfx5 = tilesets.chr_banks(rom_path)
+    assert len(gfx) == 6 * 0x1000 and len(gfx4) == len(gfx5) == 2 * 0x1000
     chr_[26 * 0x1000:26 * 0x1000 + len(gfx)] = gfx
-    c4 = tilesets.CHR_PALACE4 * 0x1000      # palace 1's side-view bank: unused once top-down
-    chr_[c4:c4 + len(gfx4)] = gfx4
+    for bank, g in ((tilesets.CHR_PALACE4, gfx4), (tilesets.CHR_PALACE5, gfx5)):
+        chr_[bank * 0x1000:bank * 0x1000 + len(g)] = g   # palaces 1 and 2's side-view banks
     tilesets.write_inc(rom_path, os.path.join(SRC, 'gen_tiles.inc'))
 
     # maps -> src/gen_maps.inc

@@ -157,16 +157,25 @@ EnemyPlace:
 ; X = slot: set td_en_kind / td_en_look from the type table (west Hyrule) or, for types not
 ; in it yet, from the hit points. -> A = kind, Z set for none. Keeps X.
 Classify:
-    lda WorldIndex
-    bne @hp
     ldy ObjType,x
     cpy #<EN_TYPES
     bcs @hp
-    lda RegionIndex
+    lda RegionIndex         ; field battles: west Hyrule's types only so far
+    bne :+
+    lda WorldIndex
     beq @west
+    bne @hp
+:
     cmp #3                  ; palaces 1, 2, 5
     beq @r3
-    cmp #4                  ; palaces 3, 4, 6
+    cmp #5                  ; the Great Palace
+    bne :+
+    lda GEnKind,y
+    beq @hp
+    sta td_en_kind,x
+    lda GEnLook,y
+    jmp @look
+:   cmp #4                  ; palaces 3, 4, 6
     bne @hp
     lda QEnKind,y
     beq @hp
@@ -423,16 +432,22 @@ Fire:
     bne :+
     ldy td_en_look,x
     lda BossProj,y
-    bpl :++++
+    bpl @pk
 :   lda RegionIndex
-    beq :++
+    beq @west
     cmp #4
-    beq :+
+    beq @q
+    cmp #5
+    beq @g
     lda PEnProj,y
-    bpl :+++
-:   lda QEnProj,y
-    bpl :++
-:   lda EnProj,y
+    bpl @pk
+@q: lda QEnProj,y
+    bpl @pk
+@g: lda GEnProj,y
+    bpl @pk
+@west:
+    lda EnProj,y
+@pk:
 :   sta tmp3
     ldy tmp4
     clc
@@ -1586,9 +1601,13 @@ LookTileY:
 :   lda RegionIndex
     cmp #4
     beq :+
+    cmp #5
+    beq :++
     lda LookTileP,y
     rts
 :   lda LookTileQ,y
+    rts
+:   lda LookTileG,y
     rts
 
 ; Horsehead: plods toward Link; now and then stops, winds up and hurls his mace at him.

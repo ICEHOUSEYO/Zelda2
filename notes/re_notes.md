@@ -181,7 +181,7 @@ Font in BG tiles `$D0-$FF`: digits `$D0`, letters `A=$DA`, blank `$F4`. The town
   drawing on area $29 page 3; maps/ocean.txt moves it to $3E.
 - Region 4 = palaces 3, 4 and 6, in PRG bank 4 like region 3 ($C4B7[region] = PRG bank;
   $C4BD[region] picks the map / enemy-list pointer tables: $8523 / $85A1 for region 3, $A000 /
-  $A07E for region 4). Palace 3 = areas $00-$0E, palace 4 = $0E-$1B, palace 6 = $1C-$3D.
+  $A07E for region 4). Palace 3 = areas $00-$0D, palace 4 = $0E-$1B, palace 6 = $1C-$3D.
   Bosses: $20 Rebonack (72 HP, area $0D), $22 Carock (16 HP, $1B), $21 Barba (192 HP, $39);
   crystal statues on page 3 of those areas. The type tables ($6D00-) come from $A900 in region
   4 ($9400 otherwise); the region loader (game mode 0, $CD40) also copies $88A0-$8B9F to
@@ -191,6 +191,18 @@ Font in BG tiles `$D0-$FF`: digits `$D0`, letters `A=$DA`, blank `$F4`. The town
   follow the lists: statues drawn in the list's statue rooms, the others turned into plain ones.
 - Palace CHR: 8 KB bank = $CD2A[world*4 + $056C] (4, 5, 9, 9, 10, ...): 4 KB banks 8-11 and
   18-25 are side-view palace tiles only, so the hack reuses 8-9 for palaces 3, 4 and 6.
+- The Great Palace = region 5 (PRG bank 5), world 2: areas $00-$36 ($37+ are empty). Type
+  tables: $22 Thunderbird (192 HP, area $34 page 2), $23 Dark Link (248 HP, area $35 page 1);
+  $14 / $15 / $17 have 255 HP, $20 none. Its tiles differ: $4C brick, $88 ground, $49 crumbling
+  block, $45 / $4F bridge, $83 / $84 lava, $46 / $47 column, $C0 / $C1 drapes, $82 background.
+- Area $21 (between $1E's and $28's elevators) crashes the emulator whenever the original loads
+  it (an interrupt through the $FFF0 IRQ vector, which holds no code); the top-down Great Palace
+  rewrites the two links so the stairs go straight from $1E to $28.
+- Dark Link's set-up ($9796) copies him into object slot 0 and clears the slot he spawned in.
+- Field and palace enemies were only looked up by type in world 0; the Ocean palace, palaces 4
+  and 6 and the Great Palace are in world 2, so the region tables no longer check the world.
+- Flag tables: $C265[world * 5 + region]: region 3 world 0 $0680, region 4 world 0 $06A0, region
+  5 world 2 $06C0.
 - Tests that poke $0707 = 3 from a field battle leave $0680's flags from the previous region,
   so a test sets the page's byte to $FF before visiting a boss.
 - Enemy-list byte 1 bit 7 = spawned: set when spawned, cleared on area load ($C542) and when an

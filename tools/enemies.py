@@ -1262,6 +1262,72 @@ REBONACK = [rebonack(0), rebonack(1)]
 CAROCK = [carock(0), carock(1)]
 BARBA = [barba(0), barba(1)]
 
+
+# ---------------------------------------------------------------- the Great Palace (region 5)
+def thunderbird(b):
+    c = Canvas()
+    for x in range(1, 12):                         # wings: raised, then beating down
+        if b == 0:
+            top = 2 + (x - 1) // 2
+        else:
+            top = 16 - (x - 1) // 3
+        c.rect(x, top, x, top + 3 + x // 3, 2)
+        c.put(x, top + 3 + x // 3, 3)              # pale feather tips
+    c.ell(15.5, 17, 5, 8, 2)                       # body
+    c.rect(13, 13, 15, 22, 3)                      # breast
+    c.ell(15.5, 6, 3.5, 4, 2)                      # head
+    c.rect(14, 0, 15, 2, 3)                        # crest
+    c.rect(13, 5, 13, 6, 3)                        # eyes
+    c.put(13, 6, 1)
+    c.rect(15, 8, 15, 10, 3)                       # beak
+    c.rect(12, 24, 13, 27, 3)                      # talons
+    c.rect(14, 25, 15, 30, 2)                      # tail
+    c.line(13, 26, 11, 30, 3)
+    c.outline()
+    return c.text()
+
+
+THUNDERBIRD = [thunderbird(0), thunderbird(1)]
+
+# Link's shadow: a dark copy of him with white eyes (grey palette: 3 darkest, 1 white)
+SHADOW = ["""
+......3333......
+.....333333.....
+....33333333....
+...3331331333...
+....33333333....
+.....333333.....
+..2.33333333.33.
+..2333333333333.
+..2.33333333.33.
+..2.33333333.33.
+..2..333333..33.
+.....33..33.....
+.....33..33.....
+....333..333....
+................
+................
+""", """
+......3333......
+.....333333.....
+....33333333....
+...3331331333...
+....33333333....
+.....333333.....
+..2.33333333.33.
+..2333333333333.
+..2.33333333.33.
+..2.33333333.33.
+..2..333333..33.
+.....33...33....
+....33....33....
+....333...333...
+................
+................
+"""]
+DESIGNS += [('shadow', 'grey', SHADOW)]
+
+
 HELMET_PROJ = """
 ........
 ........
@@ -1289,11 +1355,12 @@ BOSSES = [
     ('rebonack', 'blue', REBONACK, 'spear', 'palace4'),
     ('carock', 'red', CAROCK, 'fire', 'palace4'),
     ('barba', 'red', BARBA, 'fire', 'palace4'),
+    ('thunderbird', 'red', THUNDERBIRD, 'fire', 'palace5'),
 ]
 
 # how a boss gets about (src/enemy.s BossAI): 0 plods at half speed, 1 charges at full
 # speed, 2 vanishes and reappears elsewhere before each attack, 3 holds his ground
-BOSS_MOVE = {'rebonack': 1, 'carock': 2, 'barba': 3}
+BOSS_MOVE = {'rebonack': 1, 'carock': 2, 'barba': 3, 'thunderbird': 2}
 
 MACE = """
 ........
@@ -1318,7 +1385,10 @@ MACE = """
 PALACE_SET = ['slime', 'slime_b', 'knight', 'knight_r', 'stalfos', 'skull', 'ra', 'ra_b', 'myu',
               'myu_b', 'fokka', 'puff']
 # designs drawn only for palaces: the field bank leaves them out
-PALACE_ONLY = ['slime_b', 'stalfos', 'skull', 'ra', 'ra_b', 'myu', 'myu_b', 'fokka', 'wizzrobe']
+PALACE_ONLY = ['slime_b', 'stalfos', 'skull', 'ra', 'ra_b', 'myu', 'myu_b', 'fokka', 'wizzrobe',
+               'shadow']
+PALACE5_SET = ['slime_b', 'myu', 'myu_b', 'bat', 'fokka', 'knight', 'knight_r', 'wizzrobe', 'shadow',
+               'puff']
 PALACE4_SET = ['slime', 'slime_b', 'knight', 'knight_r', 'stalfos', 'skull', 'ra', 'ra_b', 'myu',
                'bat', 'bat_b', 'wizzrobe', 'puff']
 
@@ -1416,6 +1486,22 @@ PALACE4_TYPES = {
     0x23: ('walker', 'stalfos', None),
 }
 
+# the Great Palace (region 5). $14 / $15 / $17 can't be hurt and $20 has no hit points: left out.
+PALACE5_TYPES = {
+    0x03: ('slime', 'slime_b', None),
+    0x04: ('crawler', 'myu_b', None),
+    0x0F: ('flyer', 'bat', None),
+    0x11: ('crawler', 'myu', None),
+    0x12: ('crawler', 'myu', None),
+    0x16: ('shooter', 'fokka', 'fire'),
+    0x19: ('walker', 'knight_r', None),
+    0x1A: ('shooter', 'knight', 'spear'),
+    0x1D: ('walker', 'knight', None),
+    0x1E: ('shooter', 'wizzrobe', 'fire'),
+    0x22: ('boss', 'thunderbird', None),
+    0x23: ('shooter', 'shadow', 'spear'),      # Dark Link
+}
+
 def grid(text):
     rows = [r for r in text.strip('\n').split('\n')]
     rows = [r.replace(' ', '.') for r in rows]
@@ -1440,6 +1526,8 @@ def bank_designs(bank):
         return PALACE_SET
     if bank == 'palace4':
         return PALACE4_SET
+    if bank == 'palace5':
+        return PALACE5_SET
     return [n for n in names if n not in PALACE_ONLY]
 
 
@@ -1499,9 +1587,10 @@ def write_inc(lines, base):
     _, dbase, pbase, end, _ = tiles(base, 'field')
     _, dbase_p, pbase_p, end_p, bbase = tiles(base, 'palace')
     _, dbase_q, pbase_q, end_q, bbase_q = tiles(base, 'palace4')
-    assert pbase == pbase_p == pbase_q
-    assert end <= 256 and end_p <= 256 and end_q <= 256, (end, end_p, end_q)
-    bbase = [max(a, b) for a, b in zip(bbase, bbase_q)]
+    _, dbase_g, pbase_g, end_g, bbase_g = tiles(base, 'palace5')
+    assert pbase == pbase_p == pbase_q == pbase_g
+    assert max(end, end_p, end_q, end_g) <= 256, (end, end_p, end_q, end_g)
+    bbase = [max(a, b, c) for a, b, c in zip(bbase, bbase_q, bbase_g)]
     dname = [d[0] for d in DESIGNS]
     bname = [b[0] for b in BOSSES]
 
@@ -1531,21 +1620,23 @@ def write_inc(lines, base):
     lines.append('PEnKind: .byte ' + ','.join('%d' % v for v in kind))
     lines.append('PEnLook: .byte ' + ','.join('%d' % v for v in look))
     lines.append('PEnProj: .byte ' + ','.join('%d' % v for v in proj))
-    kind = [0] * NTYPES
-    look = [0] * NTYPES
-    proj = [0] * NTYPES
-    for ty, (k, d, p) in PALACE4_TYPES.items():
-        kind[ty] = KINDS[k]
-        look[ty] = look_of(k, d)
-        if k != 'boss':
-            assert d in PALACE4_SET, d
-        else:
-            assert BOSSES[look[ty]][4] == 'palace4', d
-        proj[ty] = PROJ_KINDS[p] if p else 0
-    lines.append('QEnKind: .byte ' + ','.join('%d' % v for v in kind))
-    lines.append('QEnLook: .byte ' + ','.join('%d' % v for v in look))
-    lines.append('QEnProj: .byte ' + ','.join('%d' % v for v in proj))
-    lines.append('LookTileQ: .byte ' + ','.join('%d' % v for v in dbase_q))
+    for prefix, types, dset, bank, dbase_x in (('Q', PALACE4_TYPES, PALACE4_SET, 'palace4', dbase_q),
+                                               ('G', PALACE5_TYPES, PALACE5_SET, 'palace5', dbase_g)):
+        kind = [0] * NTYPES
+        look = [0] * NTYPES
+        proj = [0] * NTYPES
+        for ty, (k, d, p) in types.items():
+            kind[ty] = KINDS[k]
+            look[ty] = look_of(k, d)
+            if k != 'boss':
+                assert d in dset, d
+            else:
+                assert BOSSES[look[ty]][4] == bank, d
+            proj[ty] = PROJ_KINDS[p] if p else 0
+        lines.append('%sEnKind: .byte ' % prefix + ','.join('%d' % v for v in kind))
+        lines.append('%sEnLook: .byte ' % prefix + ','.join('%d' % v for v in look))
+        lines.append('%sEnProj: .byte ' % prefix + ','.join('%d' % v for v in proj))
+        lines.append('LookTile%s: .byte ' % prefix + ','.join('%d' % v for v in dbase_x))
     lines.append('LookTile: .byte ' + ','.join('%d' % v for v in dbase))
     lines.append('LookTileP: .byte ' + ','.join('%d' % v for v in dbase_p))
     lines.append('BossTile: .byte ' + ','.join('%d' % v for v in bbase))

@@ -25,6 +25,10 @@ const mm = nes.mmap;
 const origLRB = mm.loadRomBank.bind(mm);
 mm.loadRomBank = (bank, addr) => { bank %= nBanks; if (addr === 0x8000) bankAt8000 = bank; else bankAtC000 = bank; origLRB(bank, addr); };
 const chrUsed = new Map();
+// irqlog: report which line raises an IRQ (the game never expects one)
+const origSIS = nes.cpu.setIrqSource.bind(nes.cpu);
+let irqSeen = 0;
+nes.cpu.setIrqSource = (src, on) => { if (on && irqSeen++ < 3) console.log('irqlog source', src, 'frame', frameNo, 'I', nes.cpu.F_INTERRUPT); origSIS(src, on); };
 const origLVB = mm.loadVromBank.bind(mm);
 mm.loadVromBank = (bank, addr) => { const k = bank % 32; chrUsed.set(k, (chrUsed.get(k) || 0) + 1); origLVB(bank, addr); };
 mm.loadRomBank(0, 0x8000); mm.loadRomBank(nBanks - 1, 0xc000);
@@ -127,7 +131,7 @@ for (let raw of lines) {
   const n = parseInt(cmd, 10);
   for (const b of Object.values(BTN)) nes.buttonUp(1, b);
   for (const a of args) nes.buttonDown(1, BTN[a]);
-  for (let i = 0; i < n; i++) { nes.frame(); frameNo++; if (watch.length) doWatch(); }
+  for (let i = 0; i < n; i++) { try { nes.frame(); } catch (e) { dumpRing(0, 0); throw e; } frameNo++; if (watch.length) doWatch(); }
 }
 for (const b of Object.values(BTN)) nes.buttonUp(1, b);
 console.log('frames', frameNo);

@@ -51,12 +51,12 @@ TD_Init:
     jsr FindArea
     ldx td_pal              ; the area's tileset: CHR pair
     lda PalChr,x
-    cpx #PAL_PALACE         ; palaces 3, 4 and 6 have their own sprite bank
-    bne :+
+    cpx #PAL_PALACE         ; palaces 3, 4 and 6 and the Great Palace have their own
+    bne :+                  ; sprite banks
     ldy RegionIndex
-    cpy #4
-    bne :+
-    lda #CHR_PALACE4
+    cpy #3
+    bcc :+
+    lda PalaceChr-3,y
 :   jsr SetChrBank
     jsr SpellPalette
     jsr CaptureItems
@@ -943,13 +943,7 @@ DrawRoom:
     sta $2006
     lda #$00
     sta $2006
-    lda td_pal
-    asl a
-    asl a
-    asl a
-    asl a
-    asl a
-    tax
+    jsr PalOffset
     ldy #32
 :   lda Palettes,x
     sta $2007
@@ -1280,19 +1274,30 @@ PutSpriteAt16:
 SpellPalette:
     lda #$0F
     sta $0751
-    lda td_pal
-    asl a
-    asl a
-    asl a
-    asl a
-    asl a
-    tax
+    jsr PalOffset
     lda Palettes+17,x
     sta $69D2
     lda Palettes+18,x
     sta $69D8
     lda Palettes+19,x
     sta $69DE
+    rts
+
+; -> X = the area's palette set * 32 (the Great Palace has its own colours)
+PalOffset:
+    lda td_pal
+    cmp #PAL_PALACE
+    bne :+
+    ldx RegionIndex
+    cpx #5
+    bne :+
+    lda #PAL_GREAT
+:   asl a
+    asl a
+    asl a
+    asl a
+    asl a
+    tax
     rts
 
 .include "gen_tiles.inc"     ; metatile tables, palette sets (tools/tilesets.py)

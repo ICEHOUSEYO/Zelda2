@@ -36,8 +36,11 @@ PALSETS = {
     'field': [0x0F, 0x30, 0x12, 0x16,  0x0F, 0x30, 0x29, 0x19,  0x0F, 0x30, 0x28, 0x17,  0x0F, 0x30, 0x36, 0x21,
               0x0F, 0x18, 0x36, 0x2A,  0x0F, 0x30, 0x10, 0x00,  0x0F, 0x16, 0x36, 0x12,  0x0F, 0x16, 0x27, 0x30],
 }
+# the Great Palace: blue brick, a darker floor
+PALSETS['great'] = [0x0F, 0x30, 0x12, 0x16, 0x0F, 0x01, 0x11, 0x31, 0x0F, 0x01, 0x16, 0x30, 0x0F, 0x2C, 0x1C, 0x0C,
+                    0x0F, 0x18, 0x36, 0x2A, 0x0F, 0x30, 0x10, 0x00, 0x0F, 0x16, 0x36, 0x12, 0x0F, 0x16, 0x27, 0x30]
 import enemies as _en
-for _k in ('field', 'palace'):
+for _k in ('field', 'palace', 'great'):
     PALSETS[_k] = PALSETS[_k][:24] + _en.SPRITE_PALS
 PALSET_ORDER = ['town', 'palace', 'field']          # td_pal values (maps.py PALETTES)
 PALSET_TILESET = {'town': 'town', 'palace': 'palace', 'field': 'field'}
@@ -465,6 +468,7 @@ LEGACY_SOLID = [3, 0, 0, 3, 3, 3, 3, 3, 0, 1, 3, 3, 0, 3, 0]
 BASE = {'town': 0, 'field': 64, 'palace': 128}
 CHR_PAIR = {'town': 26, 'field': 28, 'palace': 30}
 CHR_PALACE4 = 8                 # palaces 3, 4 and 6: own sprites, the palace background
+CHR_PALACE5 = 10                # the Great Palace
 
 
 def chr_rom(rom_path):
@@ -567,14 +571,14 @@ def legends():
 
 def chr_banks(rom_path):
     """24 KB for CHR 4 KB banks 26-31: sprites + background for each tileset; and 8 KB for
-    banks 8-9 (once palace 1's side-view tiles): palaces 3, 4 and 6's sprites + the palace
-    background."""
+    banks 8-9 and 10-11 (once palaces 1 and 2's side-view tiles): sprites for palaces 3, 4
+    and 6 and for the Great Palace, each with the palace background."""
     spr = gfx.build(rom_path)[:0x1000]
     ts = build(rom_path)
     # fields and palaces have no townspeople: their sprite bank holds the enemies there
     import enemies
     sprs = {'town': spr}
-    for bank in ('field', 'palace', 'palace4'):
+    for bank in ('field', 'palace', 'palace4', 'palace5'):
         en = bytearray(spr)
         tl, _, _, end, _ = enemies.tiles(gfx.PEOPLE_TILE, bank)
         en[gfx.PEOPLE_TILE * 16:end * 16] = bytes((end - gfx.PEOPLE_TILE) * 16)
@@ -582,7 +586,7 @@ def chr_banks(rom_path):
             en[t * 16:(t + 1) * 16] = gfx.tile_bytes(g, 0, 0)
         sprs[bank] = bytes(en)
     return (b''.join(sprs[name] + ts[name][0] for name in ('town', 'field', 'palace')),
-            sprs['palace4'] + ts['palace'][0])
+            sprs['palace4'] + ts['palace'][0], sprs['palace5'] + ts['palace'][0])
 
 
 def write_inc(rom_path, path):
@@ -603,9 +607,11 @@ def write_inc(rom_path, path):
             lines.append('  .byte ' + ','.join('$%02X' % x for x in v[r:r + 16]))
     lines.append('; per palette set (td_pal): 32 palette bytes, CHR pair')
     lines.append('Palettes:')
-    for p in PALSET_ORDER:
+    for p in PALSET_ORDER + ['great']:
         lines.append('  .byte ' + ','.join('$%02X' % x for x in PALSETS[p]))
-    lines.append('CHR_PALACE4 = %d' % CHR_PALACE4)
+    lines.append('PAL_GREAT = %d' % len(PALSET_ORDER))
+    lines.append('; palaces by region (3, 4, 5): CHR pair')
+    lines.append('PalaceChr: .byte %d, %d, %d' % (CHR_PAIR['palace'], CHR_PALACE4, CHR_PALACE5))
     lines.append('PalChr:')
     lines.append('  .byte ' + ','.join('%d' % CHR_PAIR[PALSET_TILESET[p]] for p in PALSET_ORDER))
     import people

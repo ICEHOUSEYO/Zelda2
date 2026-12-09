@@ -1,0 +1,239 @@
+# The Great Palace (region 5): its colours, the stairs from area $1E to $28 (area $21 skipped), Thunderbird (fights, dies, stays dead), Dark Link.
+240
+60 START
+30
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+30
+8 A
+8
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+40
+8 START
+until 736 b
+until 736 b
+200 RIGHT
+200 RIGHT
+until 736 6 3000 RIGHT
+until 736 b 600
+4
+save arena
+load arena
+poke 706 2
+poke 707 5
+poke 561 0
+poke 3b 0
+poke 736 0
+poke 73d 0
+20
+poke 774 ff
+save p5
+load p5
+poke 6c0 ff
+poke 6c1 ff
+poke 6c2 ff
+poke 6c3 ff
+poke 6c4 ff
+poke 6c5 ff
+poke 6c6 ff
+poke 6c7 ff
+poke 6c8 ff
+poke 6c9 ff
+poke 6ca ff
+poke 6cb ff
+poke 6cc ff
+poke 6cd ff
+poke 6ce ff
+poke 6cf ff
+poke 6d0 ff
+poke 6d1 ff
+poke 6d2 ff
+poke 6d3 ff
+poke 6d4 ff
+poke 6d5 ff
+poke 6d6 ff
+poke 6d7 ff
+poke 6d8 ff
+poke 6d9 ff
+poke 6da ff
+poke 6db ff
+poke 6dc ff
+poke 6dd ff
+poke 6de ff
+poke 6df ff
+poke 561 0
+poke 3b 0
+poke 736 7
+poke 73d 0
+120
+poke 774 ff
+peek 561 7a05
+shot e0
+load p5
+poke 6c0 ff
+poke 6c1 ff
+poke 6c2 ff
+poke 6c3 ff
+poke 6c4 ff
+poke 6c5 ff
+poke 6c6 ff
+poke 6c7 ff
+poke 6c8 ff
+poke 6c9 ff
+poke 6ca ff
+poke 6cb ff
+poke 6cc ff
+poke 6cd ff
+poke 6ce ff
+poke 6cf ff
+poke 6d0 ff
+poke 6d1 ff
+poke 6d2 ff
+poke 6d3 ff
+poke 6d4 ff
+poke 6d5 ff
+poke 6d6 ff
+poke 6d7 ff
+poke 6d8 ff
+poke 6d9 ff
+poke 6da ff
+poke 6db ff
+poke 6dc ff
+poke 6dd ff
+poke 6de ff
+poke 6df ff
+poke 561 1e
+poke 3b 0
+poke 736 7
+poke 73d 0
+120
+poke 72a 3
+poke 7a0c 0
+30
+poke 774 ff
+poke 7a00 74
+poke 7a01 80
+10
+30 DOWN
+60
+peek 561 7a05 7a00 7a01
+shot s1
+load p5
+poke 6c0 ff
+poke 6c1 ff
+poke 6c2 ff
+poke 6c3 ff
+poke 6c4 ff
+poke 6c5 ff
+poke 6c6 ff
+poke 6c7 ff
+poke 6c8 ff
+poke 6c9 ff
+poke 6ca ff
+poke 6cb ff
+poke 6cc ff
+poke 6cd ff
+poke 6ce ff
+poke 6cf ff
+poke 6d0 ff
+poke 6d1 ff
+poke 6d2 ff
+poke 6d3 ff
+poke 6d4 ff
+poke 6d5 ff
+poke 6d6 ff
+poke 6d7 ff
+poke 6d8 ff
+poke 6d9 ff
+poke 6da ff
+poke 6db ff
+poke 6dc ff
+poke 6dd ff
+poke 6de ff
+poke 6df ff
+poke 561 34
+poke 3b 0
+poke 736 7
+poke 73d 0
+120
+poke 72a 2
+poke 7a0c 0
+poke 774 ff
+30
+peek 561 a1 7fc0 7fc6 c2
+shot t0
+poke 774 ff
+poke c2 2
+poke 4e 40
+poke 7a20 58
+poke 7a00 66
+poke 7a01 58
+2 LEFT
+8 B
+poke 755 0
+poke 756 0
+20
+peek c2 b6 7fc0 6da
+40
+poke 7a0c 0
+30
+peek b6 a1 7fc0
+shot t1
+load p5
+poke 6c0 ff
+poke 6c1 ff
+poke 6c2 ff
+poke 6c3 ff
+poke 6c4 ff
+poke 6c5 ff
+poke 6c6 ff
+poke 6c7 ff
+poke 6c8 ff
+poke 6c9 ff
+poke 6ca ff
+poke 6cb ff
+poke 6cc ff
+poke 6cd ff
+poke 6ce ff
+poke 6cf ff
+poke 6d0 ff
+poke 6d1 ff
+poke 6d2 ff
+poke 6d3 ff
+poke 6d4 ff
+poke 6d5 ff
+poke 6d6 ff
+poke 6d7 ff
+poke 6d8 ff
+poke 6d9 ff
+poke 6da ff
+poke 6db ff
+poke 6dc ff
+poke 6dd ff
+poke 6de ff
+poke 6df ff
+poke 561 35
+poke 3b 0
+poke 736 7
+poke 73d 0
+120
+poke 72a 1
+poke 7a0c 0
+poke 774 ff
+40
+peek 561 a1 b6 7fc0 7fc6 c2
+shot d0
+poke 774 ff
+60
+shot d1
