@@ -37,6 +37,7 @@ PK_AXE      = 2
 PK_SPEAR    = 3
 PK_MACE     = 4
 PK_HELMET   = 5
+TopState    = $076C     ; 1 in game, 3 the ending
 PageFlag    = $C2A6     ; X = page -> A nonzero while its boss / item / door is still there
 PageClear   = $C295
 HIT_TIME    = 16        ; flash / no-repeat-hit frames after a sword hit
@@ -267,6 +268,7 @@ EnemyUpdate:
     beq :+
     dec td_en_dead,x
     bne @next
+    jsr EndCheck            ; Dark Link is gone: the ending
     lda td_en_drop,x        ; puff finished: leave its item, or go
     bne @item
     sta ObjActive,x
@@ -1679,6 +1681,25 @@ BossToward:
     pla
     sta ObjX,x
     lda tmp4
+    rts
+
+; What the original does once Link has woken Zelda (bank 5 $9BBA): top state 3 plays the
+; Triforce scene and the credits.
+EndCheck:
+    lda ObjType,x
+    cmp #$23
+    bne @no
+    lda RegionIndex
+    cmp #5
+    beq StartEnding
+@no:
+    rts
+StartEnding:
+    lda #3
+    sta TopState
+    lda #0
+    sta $2001
+    inc $0726
     rts
 
 ; X = slot: reappear on a clear spot picked from the frame counter (stays if it's blocked).

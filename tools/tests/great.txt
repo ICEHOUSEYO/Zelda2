@@ -237,3 +237,67 @@ shot d0
 poke 774 ff
 60
 shot d1
+poke 774 ff
+poke c2 1
+poke 7a00 66
+poke 7a01 58
+2 LEFT
+poke 4e 50
+poke 3c 0
+poke 7a20 58
+poke 7a00 66
+poke 7a01 58
+1 B
+poke 4e 50
+poke 3c 0
+poke 7a20 58
+poke 7a00 66
+poke 7a01 58
+1 B
+poke 4e 50
+poke 3c 0
+poke 7a20 58
+poke 7a00 66
+poke 7a01 58
+1 B
+poke 4e 50
+poke 3c 0
+poke 7a20 58
+poke 7a00 66
+poke 7a01 58
+1 B
+poke 4e 50
+poke 3c 0
+poke 7a20 58
+poke 7a00 66
+poke 7a01 58
+1 B
+poke 4e 50
+poke 3c 0
+poke 7a20 58
+poke 7a00 66
+poke 7a01 58
+1 B
+poke 4e 50
+poke 3c 0
+poke 7a20 58
+poke 7a00 66
+poke 7a01 58
+1 B
+poke 4e 50
+poke 3c 0
+poke 7a20 58
+poke 7a00 66
+poke 7a01 58
+1 B
+peek c2 76c 7fc0 7ae6
+poke 755 0
+poke 756 0
+60
+peek 76c 76e
+600
+peek 76c 76e
+shot e1
+1500
+peek 76c
+shot e2
