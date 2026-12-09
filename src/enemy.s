@@ -148,11 +148,22 @@ EnemyPlace:
 ; in it yet, from the hit points. -> A = kind, Z set for none. Keeps X.
 Classify:
     lda WorldIndex
-    ora RegionIndex
     bne @hp
     ldy ObjType,x
     cpy #<EN_TYPES
     bcs @hp
+    lda RegionIndex
+    beq @west
+    cmp #3                  ; palaces 1, 2, 5
+    bne @hp
+    lda PEnKind,y
+    beq @hp
+    sta td_en_kind,x
+    lda PEnLook,y
+    sta td_en_look,x
+    lda td_en_kind,x
+    rts
+@west:
     lda EnKind,y
     beq @hp
     sta td_en_kind,x
@@ -175,6 +186,8 @@ Classify:
     rts
 :   lda ObjHP,x
     beq @none
+    cmp #250                ; can't be killed (palace drips): left out
+    bcs @none
     cmp #4
     bcc @slime
     lda #<LOOK_GOBLIN
@@ -1227,8 +1240,7 @@ EnemyDraw:
     cmp #2
     bcs @side
     asl a
-    asl a
-    asl a                   ; front 0, back 8
+    asl a                   ; front 0, back 4 (a 16x16 frame is 4 tiles)
     pha
     lda td_npc_dir,x
     bmi :+                  ; standing still
@@ -1248,9 +1260,10 @@ EnemyDraw:
 :   lda FrameCount
     lsr a
     lsr a
-    and #8
+    lsr a
+    and #4
     clc
-    adc #16
+    adc #8                  ; side 0 / 1
 @addf:
     clc
     adc tmp1
@@ -1337,17 +1350,17 @@ Frame2:
     bmi @f1
     lda FrameCount
     and #4
-    asl a
     rts
 :   lda FrameCount
     lsr a
-    and #8
+    lsr a
+    and #4
     rts
 @f0:
     lda #0
     rts
 @f1:
-    lda #8
+    lda #4
     rts
 
 ; 16x16 frame: tiles tmp1 (left column), tmp1+2 (right), at x tmp4, y tmp0, attributes tmp2
