@@ -464,6 +464,7 @@ LEGACY_SOLID = [3, 0, 0, 3, 3, 3, 3, 3, 0, 1, 3, 3, 0, 3, 0]
 
 BASE = {'town': 0, 'field': 64, 'palace': 128}
 CHR_PAIR = {'town': 26, 'field': 28, 'palace': 30}
+CHR_PALACE4 = 8                 # palaces 3, 4 and 6: own sprites, the palace background
 
 
 def chr_rom(rom_path):
@@ -565,20 +566,23 @@ def legends():
 
 
 def chr_banks(rom_path):
-    """24 KB for CHR 4 KB banks 26-31: sprites + background for each tileset."""
+    """24 KB for CHR 4 KB banks 26-31: sprites + background for each tileset; and 8 KB for
+    banks 8-9 (once palace 1's side-view tiles): palaces 3, 4 and 6's sprites + the palace
+    background."""
     spr = gfx.build(rom_path)[:0x1000]
     ts = build(rom_path)
     # fields and palaces have no townspeople: their sprite bank holds the enemies there
     import enemies
     sprs = {'town': spr}
-    for bank in ('field', 'palace'):
+    for bank in ('field', 'palace', 'palace4'):
         en = bytearray(spr)
         tl, _, _, end, _ = enemies.tiles(gfx.PEOPLE_TILE, bank)
         en[gfx.PEOPLE_TILE * 16:end * 16] = bytes((end - gfx.PEOPLE_TILE) * 16)
         for t, g in tl.items():
             en[t * 16:(t + 1) * 16] = gfx.tile_bytes(g, 0, 0)
         sprs[bank] = bytes(en)
-    return b''.join(sprs[name] + ts[name][0] for name in ('town', 'field', 'palace'))
+    return (b''.join(sprs[name] + ts[name][0] for name in ('town', 'field', 'palace')),
+            sprs['palace4'] + ts['palace'][0])
 
 
 def write_inc(rom_path, path):
@@ -601,6 +605,7 @@ def write_inc(rom_path, path):
     lines.append('Palettes:')
     for p in PALSET_ORDER:
         lines.append('  .byte ' + ','.join('$%02X' % x for x in PALSETS[p]))
+    lines.append('CHR_PALACE4 = %d' % CHR_PALACE4)
     lines.append('PalChr:')
     lines.append('  .byte ' + ','.join('%d' % CHR_PAIR[PALSET_TILESET[p]] for p in PALSET_ORDER))
     import people

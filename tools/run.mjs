@@ -24,6 +24,9 @@ const cdl = new Uint8Array(prgSize);
 const mm = nes.mmap;
 const origLRB = mm.loadRomBank.bind(mm);
 mm.loadRomBank = (bank, addr) => { bank %= nBanks; if (addr === 0x8000) bankAt8000 = bank; else bankAtC000 = bank; origLRB(bank, addr); };
+const chrUsed = new Map();
+const origLVB = mm.loadVromBank.bind(mm);
+mm.loadVromBank = (bank, addr) => { const k = bank % 32; chrUsed.set(k, (chrUsed.get(k) || 0) + 1); origLVB(bank, addr); };
 mm.loadRomBank(0, 0x8000); mm.loadRomBank(nBanks - 1, 0xc000);
 let cdlOn = false;
 const jsrLog = new Set();
@@ -115,6 +118,7 @@ for (let raw of lines) {
     nes.cpu.onOp = onOp; nes.cpu.onWrite = onWriteFn;
     continue;
   }
+  if (cmd === 'chrlog') { console.log('chr', [...chrUsed.keys()].sort((a, b) => a - b).join(' ')); chrUsed.clear(); continue; }
   if (cmd === 'ppu') { console.log('mirroring', nes.ppu.currentMirroring, 'mapper', nes.mmap.mirroring); continue; }
   if (cmd === 'ringdump') { dumpRing(0, 0); continue; }
   if (cmd === 'cdl') { cdlOn = args[0] === 'on'; continue; }

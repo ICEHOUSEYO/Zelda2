@@ -1115,6 +1115,153 @@ FOKKA = ["""
 """]
 FOKKA = [f.replace(' ', '') for f in FOKKA]
 DESIGNS += [('fokka', 'blue', FOKKA), ('ra_b', 'blue', RA), ('myu_b', 'blue', MYU)]
+# ---------------------------------------------------------------- palaces 3, 4 and 6 (region 4)
+WIZZROBE = ["""
+.....111........
+....13331.......
+...1332231......
+..133222231.....
+.1332222221.....
+.11111111111....
+..1311113131....
+..1331113331....
+..11333333311...
+.13122222221311.
+.132122222122231
+.12221222212221.
+..1112222221111.
+....12222221....
+...1222222221...
+...1111111111...
+""", """
+.....111........
+....13331.......
+...1332231......
+..133222231.....
+.1332222221.....
+.11111111111....
+..1311113131....
+..1331113331....
+..11333333311...
+.1312222222131..
+13221222221221..
+.1221222222221..
+..11122222221...
+....12222221....
+...1222222221...
+...1111111111...
+"""]
+DESIGNS += [('wizzrobe', 'blue', WIZZROBE)]
+
+# Region 4 bosses are built from shapes: symmetric 32x32 boss art from shapes; only the left half (x 0-15) is kept.
+class Canvas:
+    def __init__(s, w=16, h=32):
+        s.w, s.h = w, h
+        s.p = [[0] * w for _ in range(h)]
+    def put(s, x, y, c):
+        if 0 <= x < s.w and 0 <= y < s.h:
+            s.p[y][x] = c
+    def rect(s, x0, y0, x1, y1, c):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                s.put(x, y, c)
+    def ell(s, cx, cy, rx, ry, c):
+        for y in range(s.h):
+            for x in range(s.w):
+                if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0:
+                    s.put(x, y, c)
+    def line(s, x0, y0, x1, y1, c, wd=1):
+        n = max(abs(x1 - x0), abs(y1 - y0), 1)
+        for i in range(n + 1):
+            x = round(x0 + (x1 - x0) * i / n); y = round(y0 + (y1 - y0) * i / n)
+            s.rect(x, y, x + wd - 1, y, c)
+    def tri(s, ax, ay, by, hw, c):       # apex (ax, ay) down to row by, half width hw at by (left side)
+        for y in range(ay, by + 1):
+            w = round(hw * (y - ay) / max(by - ay, 1))
+            s.rect(ax - w, y, ax, y, c)
+    def outline(s):
+        q = [r[:] for r in s.p]
+        for y in range(s.h):
+            for x in range(s.w):
+                if s.p[y][x]:
+                    continue
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    X, Y = x + dx, y + dy
+                    if X == s.w:          # mirror across the middle
+                        X = s.w - 1
+                    if 0 <= X < s.w and 0 <= Y < s.h and s.p[Y][X] > 1:
+                        q[y][x] = 1
+                        break
+        s.p = q
+    def text(s):
+        return '\n' + '\n'.join(''.join('.' if v == 0 else str(v) for v in r) for r in s.p) + '\n'
+
+def rebonack(b):
+    c = Canvas()
+    c.ell(15.5, 24 - 0, 11, 5, 2)                 # horse's chest
+    lx = 6
+    c.rect(lx, 25, lx + 2, 29 - b, 2)              # legs
+    c.rect(lx, 30 - b, lx + 2, 30 - b, 3)
+    c.rect(11, 9, 15, 18, 2)                       # rider's armour
+    c.ell(10, 10, 3, 2.2, 3)                       # pauldron
+    c.rect(9, 12, 10, 17, 2)                       # arm
+    c.rect(9, 18, 10, 18, 3)                       # gauntlet on the reins
+    c.ell(15.5, 4.5, 4.5, 4.5, 2)                  # helmet
+    c.rect(12, 4, 15, 4, 1)                        # visor slit
+    c.rect(14, 0, 15, 1, 3)                        # crest
+    c.rect(12, 15 + b, 15, 29 + b, 3)              # horse's head
+    c.rect(11, 13 + b, 12, 16 + b, 3)              # ears
+    c.put(11, 13 + b, 0)
+    c.rect(13, 19 + b, 13, 19 + b, 1)              # eyes
+    c.rect(14, 15 + b, 15, 17 + b, 2)              # forelock
+    c.rect(14, 27 + b, 14, 27 + b, 1)              # nostrils
+    c.outline()
+    return c.text()
+
+def carock(b):
+    c = Canvas()
+    c.tri(15, 0, 7, 7, 2)                          # hat
+    c.rect(4, 8, 15, 8, 3)                         # brim
+    c.rect(12, 9, 15, 13, 3)                       # face
+    c.rect(13, 10, 13, 11, 1)                      # eyes
+    c.rect(14, 13, 15, 13, 1)                      # mouth
+    for y in range(14, 31):                        # robe
+        w = 3 + (y - 14) * 9 // 16
+        c.rect(15 - w, y, 15, y, 2)
+    c.rect(4, 29, 15, 30, 3)                       # hem
+    c.rect(15, 15, 15, 28, 3)                      # front seam
+    if b == 0:
+        c.line(11, 15, 6, 10, 2, 2)                # arms raised
+        c.rect(4, 8, 6, 10, 3)
+    else:
+        c.line(11, 15, 6, 21, 2, 2)
+        c.rect(5, 21, 7, 23, 3)
+    c.outline()
+    return c.text()
+
+def barba(b):
+    c = Canvas()
+    c.rect(11, 17, 15, 31, 2)                      # neck
+    for y in range(19, 32, 2):
+        c.rect(14, y, 15, y, 3)                    # belly scales
+    c.line(8, 6, 4, 0, 3, 2)                       # horns
+    c.ell(15.5, 8, 8.5, 5.5, 2)                    # head
+    c.rect(11, 8, 15, 12 + 2 * b, 2)               # snout
+    c.rect(9, 6, 12, 6, 1)                         # brow
+    c.rect(10, 7, 11, 8, 3)                        # eye
+    c.put(11, 8, 1)
+    c.put(14, 10, 1)                               # nostril
+    c.rect(11, 13, 15, 13 + 2 * b, 1)              # mouth
+    for x in (11, 13, 15):
+        c.put(x, 13, 3)                            # fangs
+    c.rect(11, 14 + 2 * b, 15, 15 + 2 * b, 2)      # jaw
+    c.outline()
+    return c.text()
+
+REBONACK = [rebonack(0), rebonack(1)]
+CAROCK = [carock(0), carock(1)]
+BARBA = [barba(0), barba(1)]
+
 HELMET_PROJ = """
 ........
 ........
@@ -1134,11 +1281,19 @@ HELMET_PROJ = """
 ........
 """
 
+# name, palette, frames, projectile, sprite bank
 BOSSES = [
-    ('horsehead', 'red', [HORSEHEAD_A, HORSEHEAD_B], 'mace'),
-    ('helmethead', 'blue', [HELMET_A, HELMET_B], 'helmet'),
-    ('gooma', 'red', [GOOMA_A, GOOMA_B], 'mace'),
+    ('horsehead', 'red', [HORSEHEAD_A, HORSEHEAD_B], 'mace', 'palace'),
+    ('helmethead', 'blue', [HELMET_A, HELMET_B], 'helmet', 'palace'),
+    ('gooma', 'red', [GOOMA_A, GOOMA_B], 'mace', 'palace'),
+    ('rebonack', 'blue', REBONACK, 'spear', 'palace4'),
+    ('carock', 'red', CAROCK, 'fire', 'palace4'),
+    ('barba', 'red', BARBA, 'fire', 'palace4'),
 ]
+
+# how a boss gets about (src/enemy.s BossAI): 0 plods at half speed, 1 charges at full
+# speed, 2 vanishes and reappears elsewhere before each attack, 3 holds his ground
+BOSS_MOVE = {'rebonack': 1, 'carock': 2, 'barba': 3}
 
 MACE = """
 ........
@@ -1162,6 +1317,10 @@ MACE = """
 # Which designs each sprite bank holds (both hold every projectile and item).
 PALACE_SET = ['slime', 'slime_b', 'knight', 'knight_r', 'stalfos', 'skull', 'ra', 'ra_b', 'myu',
               'myu_b', 'fokka', 'puff']
+# designs drawn only for palaces: the field bank leaves them out
+PALACE_ONLY = ['slime_b', 'stalfos', 'skull', 'ra', 'ra_b', 'myu', 'myu_b', 'fokka', 'wizzrobe']
+PALACE4_SET = ['slime', 'slime_b', 'knight', 'knight_r', 'stalfos', 'skull', 'ra', 'ra_b', 'myu',
+               'bat', 'bat_b', 'wizzrobe', 'puff']
 
 
 PROJECTILES = [('rock', ROCK), ('fire', FIRE), ('axe0', AXE0), ('axe1', AXE1), ('spear_v', SPEAR_V),
@@ -1228,6 +1387,35 @@ PALACE_TYPES = {
 }
 
 
+# palaces 3, 4 and 6 (region 4)
+PALACE4_TYPES = {
+    0x03: ('slime', 'slime', None),
+    0x04: ('crawler', 'myu', None),
+    0x06: ('flyer', 'skull', None),
+    0x07: ('flyer', 'ra', None),
+    0x0A: ('flyer', 'ra_b', None),
+    0x0B: ('flyer', 'ra', None),
+    0x0C: ('slime', 'slime_b', None),
+    0x0D: ('flyer', 'bat', None),
+    0x0E: ('flyer', 'skull', None),
+    0x0F: ('shooter', 'knight', 'mace'),
+    0x10: ('flyer', 'ra_b', None),
+    0x11: ('walker', 'stalfos', None),
+    0x12: ('walker', 'stalfos', None),
+    0x18: ('walker', 'knight_r', None),
+    0x19: ('walker', 'knight_r', None),
+    0x1A: ('shooter', 'knight', 'spear'),
+    0x1B: ('flyer', 'ra', None),
+    0x1C: ('flyer', 'ra_b', None),
+    0x1D: ('flyer', 'bat_b', None),
+    0x1E: ('shooter', 'wizzrobe', 'fire'),
+    0x1F: ('walker', 'stalfos', None),
+    0x20: ('boss', 'rebonack', None),
+    0x21: ('boss', 'barba', None),
+    0x22: ('boss', 'carock', None),
+    0x23: ('walker', 'stalfos', None),
+}
+
 def grid(text):
     rows = [r for r in text.strip('\n').split('\n')]
     rows = [r.replace(' ', '.') for r in rows]
@@ -1250,8 +1438,9 @@ def bank_designs(bank):
     names = [d[0] for d in DESIGNS]
     if bank == 'palace':
         return PALACE_SET
-    return [n for n in names if n not in PALACE_SET or n in ('slime', 'goblin', 'knight',
-                                                               'knight_r', 'puff')]
+    if bank == 'palace4':
+        return PALACE4_SET
+    return [n for n in names if n not in PALACE_ONLY]
 
 
 def tiles(base, bank='field'):
@@ -1294,8 +1483,8 @@ def tiles(base, bank='field'):
         for f in fr:
             put16(grid(f))
     bbase = []
-    for name, _, fr, _ in BOSSES:
-        if bank != 'palace':
+    for name, _, fr, _, bb in BOSSES:
+        if bank != bb:
             bbase.append(0)
             continue
         bbase.append(t)
@@ -1309,8 +1498,10 @@ def tiles(base, bank='field'):
 def write_inc(lines, base):
     _, dbase, pbase, end, _ = tiles(base, 'field')
     _, dbase_p, pbase_p, end_p, bbase = tiles(base, 'palace')
-    assert pbase == pbase_p
-    assert end <= 256 and end_p <= 256, (end, end_p)
+    _, dbase_q, pbase_q, end_q, bbase_q = tiles(base, 'palace4')
+    assert pbase == pbase_p == pbase_q
+    assert end <= 256 and end_p <= 256 and end_q <= 256, (end, end_p, end_q)
+    bbase = [max(a, b) for a, b in zip(bbase, bbase_q)]
     dname = [d[0] for d in DESIGNS]
     bname = [b[0] for b in BOSSES]
 
@@ -1340,11 +1531,27 @@ def write_inc(lines, base):
     lines.append('PEnKind: .byte ' + ','.join('%d' % v for v in kind))
     lines.append('PEnLook: .byte ' + ','.join('%d' % v for v in look))
     lines.append('PEnProj: .byte ' + ','.join('%d' % v for v in proj))
+    kind = [0] * NTYPES
+    look = [0] * NTYPES
+    proj = [0] * NTYPES
+    for ty, (k, d, p) in PALACE4_TYPES.items():
+        kind[ty] = KINDS[k]
+        look[ty] = look_of(k, d)
+        if k != 'boss':
+            assert d in PALACE4_SET, d
+        else:
+            assert BOSSES[look[ty]][4] == 'palace4', d
+        proj[ty] = PROJ_KINDS[p] if p else 0
+    lines.append('QEnKind: .byte ' + ','.join('%d' % v for v in kind))
+    lines.append('QEnLook: .byte ' + ','.join('%d' % v for v in look))
+    lines.append('QEnProj: .byte ' + ','.join('%d' % v for v in proj))
+    lines.append('LookTileQ: .byte ' + ','.join('%d' % v for v in dbase_q))
     lines.append('LookTile: .byte ' + ','.join('%d' % v for v in dbase))
     lines.append('LookTileP: .byte ' + ','.join('%d' % v for v in dbase_p))
     lines.append('BossTile: .byte ' + ','.join('%d' % v for v in bbase))
-    lines.append('BossPal: .byte ' + ','.join('%d' % PAL[p] for _, p, _, _ in BOSSES))
-    lines.append('BossProj: .byte ' + ','.join('%d' % PROJ_KINDS[q] for _, _, _, q in BOSSES))
+    lines.append('BossPal: .byte ' + ','.join('%d' % PAL[p] for _, p, _, _, _ in BOSSES))
+    lines.append('BossProj: .byte ' + ','.join('%d' % PROJ_KINDS[q] for _, _, _, q, _ in BOSSES))
+    lines.append('BossMove: .byte ' + ','.join('%d' % BOSS_MOVE.get(b[0], 0) for b in BOSSES))
     lines.append('BOSS_HELMETHEAD = %d' % bname.index('helmethead'))
     lines.append('LOOK_KNIGHT = %d' % dname.index('knight'))
     lines.append('LookPal: .byte ' + ','.join('%d' % PAL[p] for _, p, _ in DESIGNS))

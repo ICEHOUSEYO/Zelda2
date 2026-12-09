@@ -141,14 +141,8 @@ EnemyPlace:
     lda td_en_kind,x
     cmp #K_BOSS
     bne :+
-    lda #80                 ; a boss takes the middle of his hall
-    sta td_npc_y,x
-    lda ObjX,x
-    cmp #ROOM_W_PX - 32
-    bcc @next
-    lda #ROOM_W_PX - 40
-    sta ObjX,x
-    bne @next
+    jsr BossPlace
+    jmp @next
 :   cmp #K_BURROW
     bne @next
     lda #HIDDEN             ; burrowers start underground
@@ -171,11 +165,30 @@ Classify:
     lda RegionIndex
     beq @west
     cmp #3                  ; palaces 1, 2, 5
+    beq @r3
+    cmp #4                  ; palaces 3, 4, 6
     bne @hp
+    lda QEnKind,y
+    beq @hp
+    sta td_en_kind,x
+    lda QEnLook,y
+    jmp @look
+@r3:
     lda PEnKind,y
     beq @hp
+    sta td_en_kind,x
+    lda PEnLook,y
+    cpy #$21                ; type $21 past Parapa's areas is palace 2's Helmethead
+    bne @look
+    ldy AreaIndex
+    cpy #$0E
+    bcc @look
+    lda #<BOSS_HELMETHEAD
+@look:
+    sta td_en_look,x
+    lda td_en_kind,x
     cmp #K_BOSS
-    bne :+
+    bne @r
     txa                     ; a beaten boss stays beaten: his page's flag is clear
     pha
     ldx td_room
@@ -183,25 +196,10 @@ Classify:
     sta tmp0
     pla
     tax
-    ldy ObjType,x
     lda tmp0
     beq @none
     lda #K_BOSS
-:   sta td_en_kind,x
-    lda PEnLook,y
-    sta td_en_look,x
-    lda td_en_kind,x
-    cmp #K_BOSS             ; type $21 is palace 2's Helmethead past Parapa's areas
-    bne :+
-    lda AreaIndex
-    cmp #$0E
-    bcc :+
-    cpy #$21
-    bne :+
-    lda #<BOSS_HELMETHEAD
-    sta td_en_look,x
-:   lda td_en_kind,x
-    rts
+@r: rts
 @west:
     lda EnKind,y
     beq @hp
@@ -425,10 +423,14 @@ Fire:
     bne :+
     ldy td_en_look,x
     lda BossProj,y
-    bpl :+++
+    bpl :++++
 :   lda RegionIndex
+    beq :++
+    cmp #4
     beq :+
     lda PEnProj,y
+    bpl :+++
+:   lda QEnProj,y
     bpl :++
 :   lda EnProj,y
 :   sta tmp3
@@ -1581,7 +1583,12 @@ LookTileY:
     beq :+
     lda LookTile,y
     rts
-:   lda LookTileP,y
+:   lda RegionIndex
+    cmp #4
+    beq :+
+    lda LookTileP,y
+    rts
+:   lda LookTileQ,y
     rts
 
 ; Horsehead: plods toward Link; now and then stops, winds up and hurls his mace at him.
@@ -1598,15 +1605,33 @@ BossAI:
     bne @move
     lda #24
     sta td_en_st,x
+    ldy td_en_look,x
+    lda BossMove,y
+    cmp #2
+    bcc @slow
+    bne :+
+    jsr BossVanish
+:   lda FrameCount          ; casters and fire-breathers attack more often
+    and #$1F
+    ora #$20
+    bne :+
+@slow:
     lda FrameCount
     and #$1F
     ora #$40
-    sta td_npc_t,x
+:   sta td_npc_t,x
 @r: rts
 @move:
-    lda FrameCount
+    ldy td_en_look,x
+    lda BossMove,y
+    beq :+
+    cmp #1
+    beq @go                 ; charges at Link's speed
+    rts                     ; stays put
+:   lda FrameCount
     and #1
     beq @r                  ; half Link's speed
+@go:
     jsr BossToward
     sta td_npc_dir,x
     jsr BossStep
@@ -1637,6 +1662,67 @@ BossToward:
     lda tmp4
     rts
 
+; X = slot: reappear on a clear spot picked from the frame counter (stays if it's blocked).
+BossVanish:
+    lda FrameCount
+    asl a
+    asl a
+    adc FrameCount          ; * 5
+    and #$70
+    clc
+    adc #48
+    sta tmp2
+    lda FrameCount
+    lsr a
+    lsr a
+    and #7
+    tay
+    lda BossRows,y
+    sta tmp3
+    jsr BossFits
+    bcs :+
+    lda tmp2
+    sta ObjX,x
+    lda tmp3
+    sta td_npc_y,x
+:   rts
+
+; X = slot: the first clear 32x32 spot, from the middle of the hall's east side outward.
+BossPlace:
+    lda #0
+    sta tmp4
+@row:
+    ldy tmp4
+    lda BossRows,y
+    beq @none
+    sta tmp3
+    lda #ROOM_W_PX - 40
+    sta tmp2
+@col:
+    jsr BossFits
+    bcc @put
+    lda tmp2
+    sec
+    sbc #16
+    sta tmp2
+    cmp #64
+    bcs @col
+    inc tmp4
+    bne @row
+@none:
+    lda #ROOM_W_PX - 40     ; nowhere clear: the old spot
+    sta tmp2
+    lda #80
+    sta tmp3
+@put:
+    ldx td_npc_i
+    lda tmp2
+    sta ObjX,x
+    lda tmp3
+    sta td_npc_y,x
+    rts
+BossRows: .byte 80, 64, 96, 48, 112, 32, 128, 16, 0
+
 ; One pixel in direction A for a 32x32 body. C=1 if blocked.
 BossStep:
     tay
@@ -1652,7 +1738,23 @@ BossStep:
     cmp #ROOM_H_PX - 15
     bcs @no
     sta tmp3
-    tay
+    jsr BossFits
+    bcs @no
+    ldx td_npc_i
+    lda tmp2
+    sta ObjX,x
+    lda tmp3
+    sta td_npc_y,x
+    clc
+    rts
+@no:
+    ldx td_npc_i
+    sec
+    rts
+
+; tmp2, tmp3 = x, y of a 32x32 body: C=1 if any corner is blocked.
+BossFits:
+    ldy tmp3
     lda tmp2
     jsr HitboxAt
     bcs @no
@@ -1677,17 +1779,8 @@ BossStep:
     clc
     adc #16
     jsr HitboxAt
-    bcs @no
-    ldx td_npc_i
-    lda tmp2
-    sta ObjX,x
-    lda tmp3
-    sta td_npc_y,x
-    clc
-    rts
 @no:
     ldx td_npc_i
-    sec
     rts
 
 ; X = slot: eight 8x16 sprites; the right half mirrors the left. Frame 1 while winding up

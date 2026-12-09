@@ -51,7 +51,13 @@ TD_Init:
     jsr FindArea
     ldx td_pal              ; the area's tileset: CHR pair
     lda PalChr,x
-    jsr SetChrBank
+    cpx #PAL_PALACE         ; palaces 3, 4 and 6 have their own sprite bank
+    bne :+
+    ldy RegionIndex
+    cpy #4
+    bne :+
+    lda #CHR_PALACE4
+:   jsr SetChrBank
     jsr SpellPalette
     jsr CaptureItems
     lda AreaLastPage

@@ -179,6 +179,18 @@ Font in BG tiles `$D0-$FF`: digits `$D0`, letters `A=$DA`, blank `$F4`. The town
   on page 1, crystal statues (type $14) on page 3 of the same area.
 - Palace 5: the statue object is on area $3E page 3, but the imported pages put the statue's
   drawing on area $29 page 3; maps/ocean.txt moves it to $3E.
+- Region 4 = palaces 3, 4 and 6, in PRG bank 4 like region 3 ($C4B7[region] = PRG bank;
+  $C4BD[region] picks the map / enemy-list pointer tables: $8523 / $85A1 for region 3, $A000 /
+  $A07E for region 4). Palace 3 = areas $00-$0E, palace 4 = $0E-$1B, palace 6 = $1C-$3D.
+  Bosses: $20 Rebonack (72 HP, area $0D), $22 Carock (16 HP, $1B), $21 Barba (192 HP, $39);
+  crystal statues on page 3 of those areas. The type tables ($6D00-) come from $A900 in region
+  4 ($9400 otherwise); the region loader (game mode 0, $CD40) also copies $88A0-$8B9F to
+  $7000-$739F.
+- The enemy lists put the boss and statue one area before the curtained hall and statue
+  drawing in the decoded pages for palaces 3, 4, 5 and 6 (not 1 and 2). The top-down maps
+  follow the lists: statues drawn in the list's statue rooms, the others turned into plain ones.
+- Palace CHR: 8 KB bank = $CD2A[world*4 + $056C] (4, 5, 9, 9, 10, ...): 4 KB banks 8-11 and
+  18-25 are side-view palace tiles only, so the hack reuses 8-9 for palaces 3, 4 and 6.
 - Tests that poke $0707 = 3 from a field battle leave $0680's flags from the previous region,
   so a test sets the page's byte to $FF before visiting a boss.
 - Enemy-list byte 1 bit 7 = spawned: set when spawned, cleared on area load ($C542) and when an

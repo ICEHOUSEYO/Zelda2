@@ -1,0 +1,327 @@
+# Palaces 3, 4 and 6 (region 4): enemies, Rebonack, Carock and Barba (fight, die, stay dead), palace 3's crystal statue.
+240
+60 START
+30
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+30
+8 A
+8
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+40
+8 START
+until 736 b
+until 736 b
+200 RIGHT
+200 RIGHT
+until 736 6 3000 RIGHT
+until 736 b 600
+4
+save arena
+load arena
+poke 707 4
+poke 561 0
+poke 3b 0
+poke 736 0
+poke 73d 0
+200
+save p4
+load p4
+poke 6a0 ff
+poke 6a1 ff
+poke 6a2 ff
+poke 6a3 ff
+poke 6a4 ff
+poke 6a5 ff
+poke 6a6 ff
+poke 6a7 ff
+poke 6a8 ff
+poke 6a9 ff
+poke 6aa ff
+poke 6ab ff
+poke 6ac ff
+poke 6ad ff
+poke 6ae ff
+poke 6af ff
+poke 6b0 ff
+poke 6b1 ff
+poke 6b2 ff
+poke 6b3 ff
+poke 6b4 ff
+poke 6b5 ff
+poke 6b6 ff
+poke 6b7 ff
+poke 6b8 ff
+poke 6b9 ff
+poke 6ba ff
+poke 6bb ff
+poke 6bc ff
+poke 6bd ff
+poke 6be ff
+poke 6bf ff
+poke 561 0
+poke 3b 0
+poke 736 7
+poke 73d 0
+120
+peek 561 7fc0 7fc6
+shot e0
+load p4
+poke 6a0 ff
+poke 6a1 ff
+poke 6a2 ff
+poke 6a3 ff
+poke 6a4 ff
+poke 6a5 ff
+poke 6a6 ff
+poke 6a7 ff
+poke 6a8 ff
+poke 6a9 ff
+poke 6aa ff
+poke 6ab ff
+poke 6ac ff
+poke 6ad ff
+poke 6ae ff
+poke 6af ff
+poke 6b0 ff
+poke 6b1 ff
+poke 6b2 ff
+poke 6b3 ff
+poke 6b4 ff
+poke 6b5 ff
+poke 6b6 ff
+poke 6b7 ff
+poke 6b8 ff
+poke 6b9 ff
+poke 6ba ff
+poke 6bb ff
+poke 6bc ff
+poke 6bd ff
+poke 6be ff
+poke 6bf ff
+poke 561 d
+poke 3b 0
+poke 736 7
+poke 73d 0
+120
+poke 72a 1
+poke 7a0c 0
+poke 774 ff
+30
+peek 561 a1 7fc0 7fc6 c2 4e
+shot rb0
+60
+peek 4e 7a20
+shot rb1
+poke 774 ff
+poke c2 2
+poke 7a00 66
+poke 7a01 58
+2
+peek 4e 7a20
+poke 4e 40
+poke 7a20 58
+2 LEFT
+8 B
+poke 755 0
+poke 756 0
+20
+peek c2 b6 7fc0 6a6
+40
+poke 7a0c 0
+30
+peek b6 a1 7fc0
+shot rb2
+load p4
+poke 6a0 ff
+poke 6a1 ff
+poke 6a2 ff
+poke 6a3 ff
+poke 6a4 ff
+poke 6a5 ff
+poke 6a6 ff
+poke 6a7 ff
+poke 6a8 ff
+poke 6a9 ff
+poke 6aa ff
+poke 6ab ff
+poke 6ac ff
+poke 6ad ff
+poke 6ae ff
+poke 6af ff
+poke 6b0 ff
+poke 6b1 ff
+poke 6b2 ff
+poke 6b3 ff
+poke 6b4 ff
+poke 6b5 ff
+poke 6b6 ff
+poke 6b7 ff
+poke 6b8 ff
+poke 6b9 ff
+poke 6ba ff
+poke 6bb ff
+poke 6bc ff
+poke 6bd ff
+poke 6be ff
+poke 6bf ff
+poke 561 1b
+poke 3b 0
+poke 736 7
+poke 73d 0
+120
+poke 72a 1
+poke 7a0c 0
+poke 774 ff
+30
+peek 561 a1 7fc0 7fc6 c2 4e
+shot ca0
+60
+peek 4e 7a20
+shot ca1
+poke 774 ff
+poke c2 2
+poke 7a00 60
+poke 7a01 58
+2
+peek 4e 7a20
+poke 4e 40
+poke 7a20 58
+2 LEFT
+8 B
+poke 755 0
+poke 756 0
+20
+peek c2 b6 7fc0 6ad
+40
+poke 7a0c 0
+30
+peek b6 a1 7fc0
+shot ca2
+load p4
+poke 6a0 ff
+poke 6a1 ff
+poke 6a2 ff
+poke 6a3 ff
+poke 6a4 ff
+poke 6a5 ff
+poke 6a6 ff
+poke 6a7 ff
+poke 6a8 ff
+poke 6a9 ff
+poke 6aa ff
+poke 6ab ff
+poke 6ac ff
+poke 6ad ff
+poke 6ae ff
+poke 6af ff
+poke 6b0 ff
+poke 6b1 ff
+poke 6b2 ff
+poke 6b3 ff
+poke 6b4 ff
+poke 6b5 ff
+poke 6b6 ff
+poke 6b7 ff
+poke 6b8 ff
+poke 6b9 ff
+poke 6ba ff
+poke 6bb ff
+poke 6bc ff
+poke 6bd ff
+poke 6be ff
+poke 6bf ff
+poke 561 39
+poke 3b 0
+poke 736 7
+poke 73d 0
+120
+poke 72a 1
+poke 7a0c 0
+poke 774 ff
+30
+peek 561 a1 7fc0 7fc6 c2 4e
+shot ba0
+60
+peek 4e 7a20
+shot ba1
+poke 774 ff
+poke c2 2
+poke 7a00 60
+poke 7a01 58
+2
+peek 4e 7a20
+poke 4e 40
+poke 7a20 58
+2 LEFT
+8 B
+poke 755 0
+poke 756 0
+20
+peek c2 b6 7fc0 6bc
+40
+poke 7a0c 0
+30
+peek b6 a1 7fc0
+shot ba2
+load p4
+poke 6a0 ff
+poke 6a1 ff
+poke 6a2 ff
+poke 6a3 ff
+poke 6a4 ff
+poke 6a5 ff
+poke 6a6 ff
+poke 6a7 ff
+poke 6a8 ff
+poke 6a9 ff
+poke 6aa ff
+poke 6ab ff
+poke 6ac ff
+poke 6ad ff
+poke 6ae ff
+poke 6af ff
+poke 6b0 ff
+poke 6b1 ff
+poke 6b2 ff
+poke 6b3 ff
+poke 6b4 ff
+poke 6b5 ff
+poke 6b6 ff
+poke 6b7 ff
+poke 6b8 ff
+poke 6b9 ff
+poke 6ba ff
+poke 6bb ff
+poke 6bc ff
+poke 6bd ff
+poke 6be ff
+poke 6bf ff
+poke 561 d
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 794 1
+120
+poke 72a 3
+poke 7a0c 0
+30
+poke 774 ff
+poke 7a00 40
+poke 7a01 60
+peek 561 7a05 7afa
+shot k0
+40 RIGHT
+peek 7a00 7a01 7afa 794
+shot k1
