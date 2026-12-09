@@ -78,18 +78,18 @@ TT======T..*...T
 TTTTTTTTTHwwwwHT
 list gen_town gen_town
 
-# ---- palaces (stage 5 will replace this)
+# ---- palaces without their own design yet
 room gen_palace palace
-SSSSSSSSSSSSSSSS
-S______________S
-S_SS________SS_S
-S______________S
-________________
-________________
-________________
-________________
-S______________S
-S_SS________SS_S
-S______________S
-SSSSSSSSSSSSSSSS
+################
+#..............#
+#.||........||.#
+#..............#
+................
+................
+................
+................
+#..............#
+#.||........||.#
+#..............#
+################
 list gen_palace gen_palace

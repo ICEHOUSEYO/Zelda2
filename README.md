@@ -44,9 +44,11 @@ screenshots to `build/test/`.
 | Path | What it is |
 |---|---|
 | `src/engine.s` | Top-down engine: movement, collision, sword, hop, rooms, drawing |
+| `src/palace.s` | Palaces: stairs, locked doors and keys, breakable blocks, map items |
 | `src/hooks.s` | Patches to the fixed bank (mode table entries, trampolines) |
 | `src/z2.inc` | Addresses of original routines and RAM used by the engine |
-| `maps/*.txt` | Room designs as text (legend in the file), compiled by `tools/maps.py` |
+| `maps/*.txt` | Room designs as text (legend in the file), compiled by `tools/maps.py` (run-length coded) |
+| `tools/palace_import.py` | Drafts a palace's top-down rooms from the side-view pages of your ROM |
 | `tools/gfx.py` | Original pixel art for top-down Link, sword and tiles, as text grids |
 | `tools/people.py` | Townspeople designs (and `preview` to render them next to Link) |
 | `tools/enemies.py` | Enemy designs, projectiles, and each enemy type's behaviour and look |
@@ -94,5 +96,9 @@ woman, the wise man and the soldier are still recognisable. Other new art is ori
    ~~game over~~, ~~a behaviour and new art for every west Hyrule enemy type~~, ~~thrown rocks,
    axes and spears (the shield blocks rocks and spears)~~. Still to do: item drops (every 6th
    kill), east Hyrule's types, enemies in palaces, bosses
-5. Palaces: top-down dungeon maps with locked doors, keys, items and bosses. Elevators become stairs, and Downthrust breaks floor blocks.
+5. Palaces (in progress): ~~Parapa's 14 areas as top-down rooms (tools/palace_import.py drafts
+   them from the side-view pages)~~, ~~elevators become stairs~~, ~~locked doors open with a key~~,
+   ~~the sword breaks blocks~~, ~~keys, the candle and other items lie where the original puts
+   them and stay taken~~, ~~fairies refill life~~. Next: palace enemies, the Horsehead boss and
+   the crystal statue, lava, then the other palaces
 6. Graphics and polish: top-down sprites for every character, tilesets per region, balance

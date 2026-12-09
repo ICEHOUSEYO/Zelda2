@@ -161,7 +161,19 @@ Classify:
     lda td_en_kind,x
     rts
 @hp:
-    lda ObjHP,x
+    lda td_pal              ; palaces: type 0 is the fairy
+    cmp #1
+    bne :+
+    lda ObjType,x
+    bne :+
+    lda #IT_FAIRY
+    sta td_en_st,x
+    lda #$FE                ; stays, but isn't one of the page's placed items
+    sta td_en_drop,x
+    lda #K_ITEM
+    sta td_en_kind,x
+    rts
+:   lda ObjHP,x
     beq @none
     cmp #4
     bcc @slime
@@ -625,8 +637,11 @@ BurrowAI:
     jsr Step
 @r: rts
 
-; A dropped item: Link picks it up by touching it; it blinks out after a while.
+; An item: a drop (blinks out after a while), or one the palace placed (td_en_drop = $FF:
+; stays, and taking it clears the original's flag for its page). Link takes it by touch.
 ItemAI:
+    lda td_en_drop,x
+    bne :+                  ; placed: no time limit
     lda FrameCount
     and #1
     bne :+
@@ -638,15 +653,27 @@ ItemAI:
 :   jsr EnemyBox
     jsr LinkBox
     jsr Overlap
-    bcc @r
-    ldx td_npc_i
+    bcs :+
+    rts
+:   ldx td_npc_i
     lda #0
     sta ObjActive,x
-    lda td_en_st,x
+    lda td_en_drop,x
+    cmp #$FF
+    bne :+
+    jsr ItemTaken
+:   lda td_en_st,x
     cmp #IT_BLUE
     beq @blue
     cmp #IT_RED
     beq @red
+    cmp #IT_FAIRY
+    beq @fairy
+    cmp #IT_KEY
+    beq @key
+    bcc @treasure           ; 0-7: candle, glove, raft, boots, flute, cross, hammer, magic key
+    cmp #IT_CONT_M
+    bcs @container
     sec                     ; P-bag: $0A-$0D = 50, 100, 200, 500 XP
     sbc #IT_BAG50
     cmp #4
@@ -671,8 +698,45 @@ ItemAI:
 @red:
     lda #$FF                ; all of it
     sta MagicRefill
+    rts
+@fairy:
+    lda #$FF                ; all life back
+    sta LifeRefill
+    rts
+@key:
+    inc Keys                ; (as $E7B5)
+    lda #8
+    sta SndReq
+    rts
+@treasure:
+    tay                     ; (as $E78F)
+    lda Inventory,y
+    ora #1
+    sta Inventory,y
+    lda #$10
+    sta SndReq3
+    rts
+@container:
+    cmp #IT_CONT_M + 2
+    bcs @r
+    tay                     ; $0E magic, $0F heart container: $0783 / $0784 (as $E7CD)
+    lda $0775,y
+    clc
+    adc #1
+    sta $0775,y
+    lda #$FF
+    sta MagicRefill - IT_CONT_M,y
+    lda #$10
+    sta SndReq3
 @r: rts
 MagicRefill = $070C
+LifeRefill  = $070D
+Keys        = $0793
+Inventory   = $0785
+SndReq3     = $EB
+IT_KEY      = $08
+IT_CONT_M   = $0E
+IT_FAIRY    = $FE
 BagXpLo: .byte <50, <100, <200, <500
 BagXpHi: .byte >50, >100, >200, >500
 
@@ -1215,6 +1279,8 @@ EnemyDraw:
 ; X = slot: a dropped item, one 8x16 sprite in the middle of the slot's 16x16 square.
 ; Blinks in its last two seconds.
 ItemDraw:
+    lda td_en_drop,x        ; placed items don't blink
+    bne :+
     lda td_npc_t,x
     cmp #60
     bcs :+
@@ -1222,17 +1288,22 @@ ItemDraw:
     and #4
     bne @r
 :   lda td_en_st,x
-    ldy #<ITEM_JAR
-    ldx #3                  ; blue jar
-    cmp #IT_BLUE
+    ldy #7
+:   cmp ItemIds,y
     beq @put
-    ldx #2                  ; red jar
-    cmp #IT_RED
-    beq @put
-    ldy #<ITEM_BAG          ; P-bag
+    dey
+    bpl :-
+    ldy #8                  ; other treasures
+    cmp #IT_BAG50
+    bcc @put
+    cmp #IT_CONT_M
+    bcs @put
+    ldy #2                  ; P-bags
 @put:
-    stx tmp2
-    sty tmp1
+    lda ItemTiles,y
+    sta tmp1
+    lda ItemPals,y
+    sta tmp2
     ldx td_npc_i
     lda ObjX,x
     clc
@@ -1242,6 +1313,10 @@ ItemDraw:
     ldx tmp2
     jmp PutSprite
 @r: rts
+ItemIds:   .byte IT_BLUE, IT_RED, IT_BAG50, IT_KEY, 0, IT_FAIRY, IT_CONT_M, IT_CONT_M + 1
+ItemTiles: .byte <ITEM_JAR, <ITEM_JAR, <ITEM_BAG, <ITEM_KEY, <ITEM_CANDLE, <ITEM_FAIRY
+           .byte <ITEM_JAR, <ITEM_TREASURE, <ITEM_TREASURE
+ItemPals:  .byte 3, 2, 2, 2, 2, 2, 3, 2, 1
 
 ; X = slot, two-frame design -> A = 0 or 8 (frame offset)
 Frame2:

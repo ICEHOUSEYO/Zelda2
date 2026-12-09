@@ -58,6 +58,7 @@ td_locked   = $7AF0     ; 1: this room's door leads somewhere but is shut in the
 td_dooropen = $7AF1     ; frames a shut door stays open (a townsperson just went in)
 td_house    = $7AF2     ; 1 in a one-room house (areas $1C-$23): every edge leads out
 td_npc_look = $7AF3     ; 6: townsperson's design (tools/people.py)
+td_opening  = $7AF9     ; 1 while a palace door is sliding open
 ; enemies: WRAM $7FC0-$7FE6 is unused by the original (checked in every test run so far)
 td_en_kind  = $7FC0     ; 6: behaviour (tools/enemies.py KINDS)
 td_en_look  = $7FC6     ; 6: design
@@ -71,6 +72,9 @@ td_pr_k     = $7FDE     ; 0 free, else kind + 1
 td_pr_src   = $7FE1     ; slot of the enemy that threw it (its damage class)
 td_pr_t     = $7FE4     ; frames to live
 td_en_drop  = $7FE7     ; 6: item the enemy leaves when its puff ends (original item id, 0 none)
+td_elev     = $7FED     ; 1: leaving by stairs (Link arrives beside the stairs)
+NITEMS      = 4
+td_items    = $7FEE     ; 4 x (page, x, y, item): the area's placed items ($FF = none)
 td_map      = $7B00     ; 192 bytes: current room metatiles
 td_hud      = $7BC0     ; 64 bytes: HUD rows 2-3 as the original drew them
 
@@ -108,3 +112,6 @@ ORIG_SPAWN  = $D62F     ; spawn object for page $00, column $01 into slot $10 (n
 .global EnKind, EnLook, EnProj, LookTile, LookPal, LookFrames, ProjTile
 .global EN_TYPES, LOOK_PUFF, LOOK_SLIME, LOOK_GOBLIN, PROJ_AXE1, PROJ_SPEAR_H, ITEM_JAR, ITEM_BAG
 .global EnemyPlace, EnemyUpdate, EnemyDraw, HitboxAt, LinkHurtStep, KbMove
+.global CaptureItems, PalaceRoom, PlaceItems, ItemTaken, PalaceStep, SwordBlocks
+.global StairsArrive, EdgeRow, SetMeta, TileAt, ExitArea
+.global ITEM_KEY, ITEM_CANDLE, ITEM_FAIRY, ITEM_TREASURE

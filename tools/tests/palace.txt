@@ -1,0 +1,129 @@
+# Parapa palace: stairs down, a locked door with a key, sword-breakable blocks, the candle.
+# Every west Hyrule battle type (area, terrain $0563): enemies spawn, act and draw.
+240
+60 START
+30
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+30
+8 A
+8
+8 SELECT
+8
+8 SELECT
+8
+8 SELECT
+8
+8 START
+40
+8 START
+until 736 b
+until 736 b
+200 RIGHT
+200 RIGHT
+until 736 6 3000 RIGHT
+until 736 b 600
+4
+save arena
+load arena
+poke 707 3
+poke 561 0
+poke 3b 0
+poke 736 0
+poke 73d 0
+200
+save pal
+load pal
+poke 561 0
+poke 3b 0
+poke 736 7
+poke 73d 0
+poke 774 ff
+120
+poke 72a 0
+poke 7a0c 0
+30
+peek 7a00 7a01 7a05 561
+shot p0
+30 UP
+300 RIGHT
+peek 7a00 7a01 7a05
+shot p1
+300 RIGHT
+peek 7a00 7a01 7a05
+shot p2
+60 DOWN
+80 RIGHT
+peek 7a00 7a01 7a05 561
+shot p3
+40 DOWN
+peek 7a00 7a01 7a05 561 7fed
+shot p4
+200
+peek 7a00 7a01 7a05 561 7fed 736
+shot p5
+load pal
+poke 561 0
+poke 3b 0
+poke 736 7
+poke 73d 0
+120
+poke 561 1
+poke 72a 2
+poke 7a0c 0
+poke 793 1
+30
+poke 7a00 70
+poke 7a01 70
+2
+shot d0
+60 RIGHT
+peek 7a00 7a01 793
+shot d1
+60 RIGHT
+peek 7a00 7a01 793
+shot d2
+poke 561 3
+poke 72a 0
+poke 7a0c 0
+30
+poke 7a00 40
+poke 7a01 28
+30 DOWN
+shot b0
+8 B
+30
+shot b1
+30 DOWN
+8 B
+30
+peek 7a00 7a01
+shot b2
+load pal
+poke 561 8
+poke 3b 0
+poke 736 7
+poke 73d 0
+120
+peek 7a00 7a01 7a05 785 7fee
+shot i0
+300 LEFT
+peek 7a00 7a01 7a05
+shot i1
+40 DOWN
+200 LEFT
+peek 7a00 7a01 7a05 785 7fee
+shot i2
+poke 774 ff
+poke 75a ff
+40 UP
+60 LEFT
+peek 7a00 7a01
+30 DOWN
+peek 7a00 7a01 7a05 785 7fee eb
+shot i3

@@ -146,3 +146,21 @@ Font in BG tiles `$D0-$FF`: digits `$D0`, letters `A=$DA`, blank `$F4`. The town
   `$1B` 18 / `$1C` 4 desert, `$1D`/`$1E` 3 forest and swamp, `$1F` 4 grass, `$20` 8 desert,
   `$21` 0 / `$22` 2 grass. Road areas only hold type `$01` (no enemies).
 - WRAM `$7FC0-$7FFD` is never touched in any test run; the enemy code uses `$7FC0-$7FE6`.
+
+## Palaces (region 3: palaces 1, 2, 5)
+
+- Parapa = areas $00-$0D, palace 2 = $0E-$22, palace 5 = $23-$3E. Palace areas are always 4 pages.
+- The original decodes each page into WRAM $6000 + page*$D0 (16 x 13, row-major); $0717 is the
+  page being decoded. Tile ids: 40 sky/shaft, 42 interior, 4B brick, 85 ground, 43/44 column,
+  46 locked door, 49/4A/D1 statue, 4C breakable block, 4E bridge, 83/84 lava, 80/81 curtain,
+  CF/D0 drapes, C0-CE crystal statue. Elevator shafts are columns 7-8.
+- Exits: $6AFC + area*4 + slot, slots 0 left, 1 down (elevator), 2 up, 3 right. (v & $FC) == $FC
+  leaves to the overworld, else area v>>2, entry page v&3.
+- Map items are spawned by the page decoder ($C9A5) as object type 1, $AF = item, $3C = page. The
+  item's side-view y is two rows below the top-down room's row.
+- "Item / door still here" flags: 4 bits per area in $06xx save RAM. $C2A6 tests (X = page -> A),
+  $C295 clears. Table pointer from $C265[CF30()], CF30 = world*5 + region.
+- Palace enemy type 0 is the fairy (update $D91E sets $070D = $FF).
+- Region 3 HP: $21 = 48 (Horsehead, area $0D page 1), $18/$1E = 16 (Iron Knuckles), $1F = 8 (Stalfos),
+  $04 = 4, $0B/$0C = 2, $06/$0E = 250 and $05 = 255 (can't be killed), $00/$14 = 0.
+- Palace BG palettes: 0F 00 10 30 / 0F 00 16 30 / 0F 3C 1C 0C.

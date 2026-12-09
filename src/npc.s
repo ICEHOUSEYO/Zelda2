@@ -88,7 +88,8 @@ NpcSpawnRoom:
     lda RegionIndex
     cmp #1
     beq :+
-    jmp EnemyPlace          ; anywhere but towns: enemies
+    jsr EnemyPlace          ; anywhere but towns: enemies, and a palace room's items
+    jmp PlaceItems
 :   ldx #5
 @pl:
     lda ObjActive,x

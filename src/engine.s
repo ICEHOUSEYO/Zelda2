@@ -53,10 +53,17 @@ TD_Init:
     lda PalChr,x
     jsr SetChrBank
     jsr SpellPalette
+    jsr CaptureItems
     lda AreaLastPage
     clc
     adc #1
     sta td_nrooms
+    lda td_pal              ; palace areas are always four pages wide
+    cmp #PAL_PALACE
+    bne :+
+    lda #4
+    sta td_nrooms
+:
     lda td_interior         ; a wise man's house: front room, then the room whose east
     beq :+                  ; side leads down to his cellar (page 1's exit)
     lda AreaIndex
@@ -73,8 +80,8 @@ TD_Init:
     sbc #1
 :   sta td_room
     sta LinkPage
+    jsr LoadRoom            ; (PlaceLink looks for stairs in td_map)
     jsr PlaceLink
-    jsr LoadRoom
     jsr DrawRoom
     lda #0
     sta RenderOff
@@ -119,7 +126,10 @@ PlaceLink:
     sta td_dir
     rts
 @edge:
-    ; page 0: arrived from the west, otherwise from the east
+    jsr StairsArrive        ; came up / down the stairs of a palace
+    bcc :+
+    rts
+:   ; page 0: arrived from the west, otherwise from the east
     lda #88
     sta td_py
     lda td_room
@@ -128,14 +138,13 @@ PlaceLink:
     sta td_px
     lda #3
     sta td_dir
-    rts
+    jmp EdgeRow
 @east:
     lda #ROOM_W_PX - 8
     sta td_px
     lda #2
     sta td_dir
-@placed:
-    rts
+    jmp EdgeRow
 
 ; ---------------------------------------------------------------- per frame (mode $0B)
 HOP_TIME    = 22
@@ -196,6 +205,7 @@ TD_Frame:
 @nohop:
     lda td_atk
     beq @noatk
+    jsr SwordBlocks
     dec td_atk
     jmp DrawAll
 @noatk:
@@ -224,6 +234,7 @@ TD_Frame:
     bcc @done
     jsr MoveDir
 @done:
+    jsr PalaceStep          ; stairs, locked doors
     lda td_moving
     beq :+
     inc td_anim
@@ -842,12 +853,29 @@ LoadRoom:
     lda (ptr),y
     sta ptr+1
     stx ptr
+    ldx #0                  ; run-length decode (tools/maps.py)
     ldy #0
-:   lda (ptr),y
-    sta td_map,y
+@rl:
+    lda (ptr),y
     iny
-    cpy #PF_ROWS * 16
+    cmp #$FF
+    bne @one
+    lda (ptr),y
+    iny
+    sta tmp0
+    lda (ptr),y
+    iny
+:   sta td_map,x
+    inx
+    dec tmp0
     bne :-
+    beq @next
+@one:
+    sta td_map,x
+    inx
+@next:
+    cpx #PF_ROWS * 16
+    bcc @rl
     lda #0
     sta td_locked
     sta td_dooropen
@@ -857,6 +885,7 @@ LoadRoom:
     bcs @spawn
     inc td_locked           ; shut: opens when its owner goes in ahead of Link
 @spawn:
+    jsr PalaceRoom
     jmp NpcSpawnRoom
 
 ; ---------------------------------------------------------------- HUD

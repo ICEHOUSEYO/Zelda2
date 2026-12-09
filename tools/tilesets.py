@@ -6,7 +6,7 @@ Each tileset is one 8 KB CHR pair (sprites + background) and a range of metatile
                                    top-down pieces it lacks drawn into its side-view-only slots
   field   ids  64-127  CHR 28/29   the original overworld bank (4 KB bank 17): the overworld's
                                    own terrain blocks, for battle arenas
-  palace  ids 128-191  CHR 30/31   the first stage's own placeholder tiles (until stage 5)
+  palace  ids 128-191  CHR 30/31   the original palace tiles (bank 9) plus new stairs, rugs, lava
 
 Original tiles are copied from the user's ROM at build time, in runs of 32 bytes or more, so
 the BPS patch refers to them instead of containing them. Everything drawn here is new.
@@ -30,7 +30,7 @@ import gfx  # noqa: E402  (grid, tile_bytes, the placeholder art)
 PALSETS = {
     'town': [0x0F, 0x30, 0x12, 0x16,  0x0F, 0x30, 0x29, 0x19,  0x0F, 0x27, 0x17, 0x0F,  0x0F, 0x30, 0x10, 0x0F,
              0x0F, 0x18, 0x36, 0x2A,  0x0F, 0x30, 0x10, 0x00,  0x0F, 0x07, 0x36, 0x16,  0x0F, 0x07, 0x36, 0x12],
-    'palace': [0x0F, 0x30, 0x12, 0x16, 0x0F, 0x1A, 0x0A, 0x07, 0x0F, 0x18, 0x08, 0x07, 0x0F, 0x30, 0x10, 0x00,
+    'palace': [0x0F, 0x30, 0x12, 0x16, 0x0F, 0x00, 0x10, 0x30, 0x0F, 0x00, 0x16, 0x30, 0x0F, 0x3C, 0x1C, 0x0C,
                0x0F, 0x18, 0x36, 0x2A, 0x0F, 0x30, 0x10, 0x00, 0x0F, 0x16, 0x36, 0x12, 0x0F, 0x16, 0x27, 0x30],
     # the overworld's terrain palettes 0, 1 and 3 as background palettes 1-3
     'field': [0x0F, 0x30, 0x12, 0x16,  0x0F, 0x30, 0x29, 0x19,  0x0F, 0x30, 0x28, 0x17,  0x0F, 0x30, 0x36, 0x21,
@@ -293,6 +293,97 @@ ART = {
 3333333333333333
 3333333333333333
 """,
+    # palace (palace palettes: 1 greys, 2 red, 3 blue)
+    'stairs_down': """
+3333333333333333
+3222222222222223
+3211111111111123
+3210000000000123
+3210333333330123
+3210322222230123
+3210321111230123
+3210321001230123
+3210321001230123
+3210321111230123
+3210322222230123
+3210333333330123
+3210000000000123
+3211111111111123
+3222222222222223
+3333333333333333
+""",
+    'stairs_up': """
+1111111111111111
+1333333333333331
+1222222222222221
+1111111111111111
+1133333333333311
+1122222222222211
+1111111111111111
+1113333333333111
+1112222222222111
+1111111111111111
+1111333333331111
+1111222222221111
+1111111111111111
+1111133333311111
+1111122222211111
+1111111111111111
+""",
+    'rug': """
+1111111111111111
+1222222222222221
+1232222222222321
+1223222332223221
+1222232222322221
+1222223223222221
+1223222332223221
+1232232222322321
+1232232222322321
+1223222332223221
+1222223223222221
+1222232222322221
+1223222332223221
+1232222222222321
+1222222222222221
+1111111111111111
+""",
+    'lava': """
+2222223322222222
+2222233332222222
+2222333113322222
+2233311111133222
+3331111111111333
+1111111111111111
+1111122111111111
+1111222211111111
+2222222222222222
+2222222222223322
+2222222222233332
+2222222223331133
+3322222333111111
+1133333311111111
+1111111111111111
+1111111111111111
+""",
+    'paving': """
+2222222122222221
+2333333023333330
+2333333023333330
+2333333023333330
+2333333023333330
+2333333023333330
+2333333023333330
+1000000010000000
+2222222122222221
+2333333023333330
+2333333023333330
+2333333023333330
+2333333023333330
+2333333023333330
+2333333023333330
+1000000010000000
+""",
 }
 
 # --------------------------------------------------------------------------- tilesets
@@ -343,6 +434,26 @@ FIELD = [
     ('bridge', 'H', 3, 0),
     ('cave', 'X', 1, 3),
 ]
+
+# palace: original palace tiles (bank 9): 64/65 bricks, 68/69 dark bricks, ba-bd breakable
+# block, 34-37 locked door, a5/a6 column, 8e-91 capital, 84-87 drapes. MtSolid bits: 1 walk,
+# 2 hop, 4 breakable (sword), 8 locked door (key), $10 stairs down, $20 stairs up.
+PALACE = [
+    ('wall', '#', [0x64, 0x65, 0x65, 0x64], 1, 3),
+    ('floor', '.', [0x68, 0x69, 0x69, 0x68], 1, 0),
+    ('block', 'B', [0xBA, 0xBC, 0xBB, 0xBD], 1, 3 | 4),
+    ('door', 'D', [0x34, 0x36, 0x35, 0x37], 1, 3 | 8),
+    ('column', '|', [0xA5, 0xA6, 0xA5, 0xA6], 1, 3),
+    ('statue', 'S', [0x8E, 0x90, 0x8F, 0x91], 1, 3),
+    ('drapes', 'w', [0x84, 0x86, 0x85, 0x87], 3, 3),
+    ('rug', 'c', 'rug', 2, 0),
+    ('lava', 'L', 'lava', 2, 3),
+    ('down', 'v', 'stairs_down', 1, 0x10),
+    ('up', '^', 'stairs_up', 1, 0x20),
+    ('paving', ',', 'paving', 3, 0),
+    ('crystal', 'K', [0x8E, 0x90, 0x8F, 0x91], 3, 3),
+]
+PALACE_FREE = list(range(0x00, 0x34))
 
 LEGACY_CHARS = {'void': 'X', 'grass': '.', 'path': ':', 'tree': 'T', 'wall': '#', 'roof': '^',
                 'house': 'H', 'window': 'W', 'door': 'D', 'water': '~', 'fence': 'F', 'bush': 'B',
@@ -416,13 +527,29 @@ def build(rom_path):
         metas.append((name, ch, (tl, tr, bl, br), OW_PAL.get(p, 1), solid))
     out['field'] = (bank, metas)
 
-    # palace: the placeholder art of the first stages
-    data = gfx.build(rom_path)
+    # palace: the original palace bank (9) with new tiles for stairs, rugs, lava and paving
+    bank = bytearray(c[9 * 0x1000:10 * 0x1000])
+    free = list(PALACE_FREE)
+    seen = {}
+
+    def new_tile_p(b):
+        if b in seen:
+            return seen[b]
+        t = free.pop(0)
+        bank[t * 16:t * 16 + 16] = b
+        seen[b] = t
+        return t
+
     metas = []
-    for m, name in enumerate(gfx.MT_ORDER):
-        metas.append((name, LEGACY_CHARS[name], (4 * m, 4 * m + 1, 4 * m + 2, 4 * m + 3),
-                      LEGACY_PAL[m], LEGACY_SOLID[m]))
-    out['palace'] = (data[0x1000:0x2000], metas)
+    for name, ch, spec, pal, solid in PALACE:
+        if isinstance(spec, str):
+            g = gfx.grid(ART[spec])
+            assert len(g) == 16 and all(len(r) == 16 for r in g), name
+            tl = [new_tile_p(gfx.tile_bytes(g, x, y)) for x, y in ((0, 0), (8, 0), (0, 8), (8, 8))]
+        else:
+            tl = spec
+        metas.append((name, ch, tuple(tl), pal, solid))
+    out['palace'] = (bytes(bank), metas)
     return out
 
 
@@ -430,9 +557,9 @@ def legends():
     """{tileset: {char: metatile id}}"""
     res = {'town': {m[1]: i for i, m in enumerate(TOWN)},
            'field': {m[1]: BASE['field'] + i for i, m in enumerate(FIELD)},
-           'palace': {LEGACY_CHARS[n]: BASE['palace'] + i for i, n in enumerate(gfx.MT_ORDER)}}
+           'palace': {m[1]: BASE['palace'] + i for i, m in enumerate(PALACE)}}
     for ts, leg in res.items():
-        assert len(leg) == len({'town': TOWN, 'field': FIELD, 'palace': gfx.MT_ORDER}[ts]), ts
+        assert len(leg) == len({'town': TOWN, 'field': FIELD, 'palace': PALACE}[ts]), ts
     return res
 
 
