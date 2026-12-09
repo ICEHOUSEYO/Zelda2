@@ -833,27 +833,16 @@ FieldLens:  .byte LIST_FIELD_DESERT_LEN, LIST_FIELD_GRASS_LEN, LIST_FIELD_FOREST
 GenHouseLists:  .word list_gen_house, list_gen_cellar, list_gen_hall
 GenHouseLens:   .byte LIST_GEN_HOUSE_LEN, LIST_GEN_CELLAR_LEN, LIST_GEN_HALL_LEN
 
-; copy room (td_room, clamped to the list length) into td_map
-LoadRoom:
-    lda td_room
-    cmp td_listlen
-    bcc :+
-    lda td_listlen
-    sec
-    sbc #1
-:   asl a
-    tay
-    lda td_list
-    sta ptr
-    lda td_list+1
-    sta ptr+1
-    lda (ptr),y
-    tax
-    iny
-    lda (ptr),y
-    sta ptr+1
-    stx ptr
-    ldx #0                  ; run-length decode (tools/maps.py)
+; Rooms live in PRG bank 9, run-length coded (tools/maps.py). This decoder is copied to work
+; RAM and run there, since it maps bank 9 over this bank. Relative branches only, so it runs
+; anywhere. ptr = coded room.
+ROOM_DECODE = $7880         ; never touched by the original (its overworld map ends at $773A)
+MAP_BANK    = 9
+TD_BANK     = 8
+RoomDecode:
+    lda #MAP_BANK
+    jsr SwitchBank
+    ldx #0
     ldy #0
 @rl:
     lda (ptr),y
@@ -876,6 +865,36 @@ LoadRoom:
 @next:
     cpx #PF_ROWS * 16
     bcc @rl
+    lda #TD_BANK
+    jmp SwitchBank
+RoomDecodeEnd:
+
+; copy room (td_room, clamped to the list length) into td_map
+LoadRoom:
+    lda td_room
+    cmp td_listlen
+    bcc :+
+    lda td_listlen
+    sec
+    sbc #1
+:   asl a
+    tay
+    lda td_list
+    sta ptr
+    lda td_list+1
+    sta ptr+1
+    lda (ptr),y
+    tax
+    iny
+    lda (ptr),y
+    sta ptr+1
+    stx ptr
+    ldx #RoomDecodeEnd - RoomDecode - 1   ; the decoder runs from work RAM: it maps bank 9
+:   lda RoomDecode,x
+    sta ROOM_DECODE,x
+    dex
+    bpl :-
+    jsr ROOM_DECODE
     lda #0
     sta td_locked
     sta td_dooropen
